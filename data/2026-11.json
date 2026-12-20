@@ -80,8 +80,8 @@
    "x": "60 percakapan dengan biaya Rp19.343, 30% lebih murah dari rata-rata, dan masih tayang di kampanye TOFU."
   },
   {
-   "t": "Iklan terbaik ditolak, dilanjutkan di TOFU",
-   "x": "Bundle Anti Lapar (75 hasil) dan Suntik Anti Lapar & Slimming (38 hasil) ditolak Meta, padahal menyumbang 23% seluruh hasil. Strateginya dialihkan ke TOFU dengan materi baru."
+   "t": "Iklan terbaik tidak lolos peninjauan, dilanjutkan di TOFU",
+   "x": "Bundle Anti Lapar (75 hasil) dan Suntik Anti Lapar & Slimming (38 hasil) tidak lolos peninjauan Meta, padahal menyumbang 23% seluruh hasil. Strateginya dilanjutkan di TOFU dengan materi baru."
   },
   {
    "t": "3 in 1 Magic Reguler dihentikan",
@@ -472,11 +472,11 @@
   }
  ],
  "recommendations": [
-  "Fokuskan anggaran ke kampanye TOFU (anggaran Rp380.000/hari) dan perbaiki kesalahan iklan yang muncul.",
-  "Pantau kelanjutan konsep Anti Lapar di TOFU dan ajukan ulang materi lama dengan klaim yang sesuai kebijakan Meta.",
+  "Fokuskan anggaran ke kampanye TOFU (anggaran Rp380.000/hari) dan tindak lanjuti iklan yang tidak lolos peninjauan atau bermasalah di Ads Manager.",
+  "Pantau kelanjutan konsep Anti Lapar di TOFU dan ajukan ulang materi lama dengan penyesuaian kata agar lolos peninjauan Meta.",
   "Naikkan anggaran Tarik Benang bertahap, sekitar 20% per beberapa hari.",
   "Uji Botox Tofu lebih lanjut (Rp10.772 per hasil, baru 5 hasil).",
-  "Hentikan kreatif boros seperti Rejuran Healer, Retinal Pro-3, dan Slimming Luar Kota 3.",
+  "Hentikan materi dengan biaya per chat tinggi, seperti Rejuran Healer, Retinal Pro-3, dan Slimming Luar Kota 3.",
   "Evaluasi 3 in 1 Magic Reguler: perbarui kreatif atau audiens."
  ],
  "notes": "Total belanja dan hasil mengikuti angka tingkat kampanye di Ads Manager. Tabel iklan dari file ekspor (Rp13.541.435, 488 hasil). Hasil = percakapan pesan dimulai (atribusi 7 hari klik atau 1 hari tayangan). Data closing belum tersedia, sehingga ROAS belum bisa dihitung."

@@ -9,12 +9,12 @@
  },
  "objective": "Percakapan pesan dimulai, dan Pembelian (kampanye SALES)",
  "headline": "Iklan membawa 7 pasien dan omzet Rp26,84 juta",
- "lead": "Bulan pertama hasil iklan bisa dilacak sampai pasien membayar. Pada 3–19 Desember, setiap Rp1 biaya iklan kembali menjadi Rp4,3 omzet, sementara biaya iklan bulanan 12% lebih hemat.",
+ "lead": "Untuk pertama kalinya, hasil iklan bisa dilacak sampai pasien membayar. Pada 3–19 Desember, setiap Rp1 biaya iklan kembali menjadi Rp4,3 omzet, dan biaya iklan bulanan 12% lebih hemat.",
  "owner": [
   {
    "q": "Berapa biaya iklan bulan ini?",
    "a": "Rp11,93 jt",
-   "p": "12% lebih hemat dari bulan ke-1, tetapi iklan tampil 8% lebih sering."
+   "p": "12% lebih hemat dari bulan ke-1, dan iklan justru tampil 8% lebih sering."
   },
   {
    "q": "Apakah iklan membawa pasien?",
@@ -25,7 +25,7 @@
   {
    "q": "Apa yang dilakukan bulan depan?",
    "a": "Fokus ke pemenang",
-   "p": "Anggaran dipindah ke 5 iklan yang sudah menghasilkan pasien, dan iklan yang tidak menghasilkan dihentikan."
+   "p": "Anggaran akan dipusatkan ke 5 iklan yang sudah membawa pasien, sementara iklan yang belum membawa hasil dihentikan."
   }
  ],
  "meta": {
@@ -41,11 +41,11 @@
   },
   {
    "t": "Biaya per chat relatif stabil",
-   "x": "Naik tipis 3,7% (Rp27.769 ke Rp28.806), saat fokus mulai bergeser dari mengejar chat ke mengejar pasien."
+   "x": "Naik tipis 3,7% (Rp27.769 ke Rp28.806). Ini wajar karena fokus mulai bergeser dari mengejar jumlah chat ke mengejar pasien."
   },
   {
-   "t": "Chat lebih sedikit, kualitas mulai terukur",
-   "x": "Chat turun 15% karena anggaran lebih kecil dan dua minggu pengujian creative baru. Sebagai gantinya, kini terlihat iklan mana yang benar-benar menghasilkan pasien."
+   "t": "Chat lebih sedikit, tetapi hasilnya kini terukur",
+   "x": "Chat turun 15% karena anggaran harian lebih kecil selama dua minggu pengujian creative baru. Hasilnya, kini terlihat iklan mana yang benar-benar membawa pasien."
   }
  ],
  "daily": [
@@ -237,20 +237,20 @@
     "label": "Hanya data chat",
     "from": "2026-11-20",
     "to": "2026-12-02",
-    "text": "Jumlah chat dan biaya diketahui dari Meta. Berapa yang menjadi pasien belum bisa diketahui, karena pencatatan per iklan belum ada."
+    "text": "Jumlah chat dan biaya tercatat lengkap di Meta. Jumlah pasien dari periode ini belum bisa dihitung karena pencatatan per kode iklan baru mulai disiapkan."
    },
    {
     "label": "Terlacak sampai omzet",
     "from": "2026-12-03",
     "to": "2026-12-19",
-    "text": "Sejak 8 Desember setiap chat dicatat admin dengan kode iklan sampai pembayaran, ditambah satu closing 3 Desember yang diinput mundur.",
+    "text": "Sejak 8 Desember setiap chat dicatat di ZA Tracker bersama kode iklannya sampai pembayaran. Satu closing tanggal 3 Desember juga ikut dicatat setelahnya.",
     "hot": true
    },
    {
-    "label": "Belum diinput",
+    "label": "Masih diproses",
     "from": "2026-12-20",
     "to": "2026-12-20",
-    "text": "Chat hari terakhir belum diinput admin saat laporan disusun."
+    "text": "Chat tanggal 20 Desember masih dalam proses pencatatan saat laporan ini disusun."
    }
   ],
   "funnel": {
@@ -379,7 +379,7 @@
     0
    ]
   ],
-  "note": "Biaya iklan 3–7 Desember dihitung penuh, padahal tracker baru aktif 8 Desember dan baru satu closing yang tercatat di tanggal itu (HIFU MPT Hyperlift, Rp12,34 jt, diinput 13 Desember). Jika ada closing lain, ROAS sebenarnya lebih tinggi, jadi 4,3x adalah angka minimal."
+  "note": "Kami sengaja memakai hitungan yang hati-hati. Biaya iklan 3–7 Desember tetap dihitung penuh, walaupun ZA Tracker baru aktif 8 Desember dan dari tanggal itu baru satu closing yang tercatat (HIFU MPT Hyperlift, Rp12,34 jt). Jika ada closing lain di tanggal tersebut, ROAS sebenarnya lebih tinggi. Jadi 4,3x adalah angka paling rendah."
  },
  "campaigns": [
   {
@@ -394,7 +394,7 @@
    "status": "Aktif sejak 16 Des",
    "spend": 1171270,
    "chats": 9,
-   "role": "Mencari calon pasien yang siap membeli paket. Sudah menghasilkan minimal 1 pasien (Rp9 jt); masih tahap belajar."
+   "role": "Mencari calon pasien yang siap membeli paket. Kampanye ini dioptimasi untuk pembelian, bukan chat, sehingga biaya per chat memang lebih tinggi dan ukurannya adalah pasien: sudah 1 pasien (Rp9 jt) dalam 5 hari, masih tahap belajar."
   }
  ],
  "followups": [
@@ -408,22 +408,22 @@
    "t": "Pantau konsep Anti Lapar di TOFU",
    "s": "Diganti",
    "k": "warn",
-   "x": "Injeksi Anti Lapar tayang 4 hari tanpa chat, lalu diganti konsep Fat Burning. Dua materi Injeksi Fat Burning (CL-01 dan CL-12) ditolak Meta, sisanya belum menghasilkan chat."
+   "x": "Injeksi Anti Lapar tayang 4 hari tanpa chat, lalu diganti konsep Fat Burning. Dua materi Injeksi Fat Burning (CL-01 dan CL-12) tidak lolos peninjauan Meta, dan materi lainnya belum mendatangkan chat."
   },
   {
    "t": "Naikkan anggaran Tarik Benang bertahap",
    "s": "Dijalankan",
    "k": "ok",
-   "x": "Chat naik dua kali lipat (60 menjadi 120) dan biaya per chat turun (Rp19.343 menjadi Rp18.694). Namun belum ada chat yang menjadi pasien."
+   "x": "Chat naik dua kali lipat (60 menjadi 120) dan biaya per chat turun (Rp19.343 menjadi Rp18.694). Langkah berikutnya adalah mengubah chat ini menjadi pasien (lihat bagian Yang kami awasi)."
   },
   {
    "t": "Uji Botox Tofu lebih lanjut",
    "s": "Dihentikan",
    "k": "off",
-   "x": "Hasilnya tidak bertahan: 2 chat dengan biaya Rp41.290 per chat. Dihentikan 5 Desember."
+   "x": "Hasilnya tidak berlanjut: 2 chat dengan biaya Rp41.290 per chat, sehingga dihentikan 5 Desember dan anggarannya dialihkan ke iklan yang lebih efisien."
   },
   {
-   "t": "Hentikan kreatif boros",
+   "t": "Hentikan materi dengan biaya per chat tinggi",
    "s": "Dijalankan",
    "k": "ok",
    "x": "Rejuran Healer, Retinal Pro-3, dan Slimming Luar Kota 3 tidak ditayangkan lagi."
@@ -779,24 +779,24 @@
   }
  ],
  "recommendations": [
-  "Pindahkan anggaran ke iklan yang sudah membawa pasien: Slimming + Tightening, HIFU MPT Hyperlift, Calmedi Retinal Serum, Nano Fat Burning, dan Body Contouring. Naikkan bertahap sekitar 20% per beberapa hari.",
-  "Hentikan iklan yang tidak menghasilkan: Slimming Berdua (Rp550 ribu, 1 chat, 0 pasien), Fat Burning 5 dan 6, dan Injeksi Fat Burning 4.",
-  "Ukur dengan biaya per pasien, bukan biaya per chat, ditinjau setiap minggu bersama tim ZA.",
-  "Beri kampanye SALES waktu 7–14 hari lagi sebelum dinilai.",
-  "Lengkapi pencatatan admin: tahap booking dan kunjungan, nomor WhatsApp lengkap, dan input di hari yang sama, supaya bulan depan seluruh hari terlacak."
+  "Pusatkan anggaran ke iklan yang sudah membawa pasien: Slimming + Tightening, HIFU MPT Hyperlift, Calmedi Retinal Serum, Nano Fat Burning, dan Body Contouring. Anggaran dinaikkan bertahap sekitar 20% setiap beberapa hari agar performa tetap stabil.",
+  "Hentikan iklan yang belum membawa hasil, lalu alihkan anggarannya: Slimming Berdua (Rp550 ribu, 1 chat, belum ada pasien), Fat Burning 5 dan 6, serta Injeksi Fat Burning 4.",
+  "Ukur keberhasilan dari biaya per pasien, bukan hanya biaya per chat, dan tinjau setiap minggu bersama tim ZA.",
+  "Beri kampanye SALES waktu 7–14 hari lagi sebelum dinilai, karena Meta masih mempelajari siapa calon pembelinya.",
+  "Kembangkan ZA Tracker bersama admin: tambahkan tahap booking dan kunjungan, simpan nomor WhatsApp lengkap, dan catat di hari yang sama, supaya bulan depan seluruh hari bisa dilacak."
  ],
  "watch": [
   {
    "t": "Tarik Benang",
-   "x": "Chat terbanyak dan termurah (120 chat, Rp18.694 per chat), tetapi 31 chat tercatat belum ada yang membayar. Penawaran dan skrip balasan baru akan diuji bersama admin."
+   "x": "Chat terbanyak dan termurah (120 chat, Rp18.694 per chat). Dari 31 chat yang tercatat, belum ada yang berlanjut ke pembayaran, jadi minatnya tinggi tetapi butuh dorongan untuk memutuskan. Bersama admin, kami akan menguji penawaran dan skrip balasan baru."
   },
   {
    "t": "Data pembelian di Meta",
-   "x": "Lima data pembelian sudah dikirim ke Meta, tetapi belum terhubung ke iklan karena WhatsApp admin belum memakai API resmi. Opsi BSP (misalnya 360dialog, sekitar $59 per bulan) akan disiapkan untuk diputuskan bersama."
+   "x": "Lima data pembelian sudah dikirim ke Meta, tetapi belum bisa dihubungkan ke iklannya karena WhatsApp klinik saat ini memakai aplikasi biasa, belum API resmi. Kami akan menyiapkan opsi API resmi lewat penyedia BSP (misalnya 360dialog, sekitar $59 per bulan) untuk diputuskan bersama."
   },
   {
    "t": "Dua transaksi besar",
-   "x": "HIFU MPT Hyperlift Rp12,34 jt dan paket slimming Rp9 jt menyumbang 80% omzet. Tanpa keduanya, ROAS sekitar 0,9x."
+   "x": "HIFU MPT Hyperlift (Rp12,34 jt) dan paket slimming (Rp9 jt) menyumbang 80% omzet. Artinya iklan untuk paket bernilai besar sangat berpengaruh, jadi iklan ini akan kami perkuat. Sebagai gambaran yang jujur, tanpa dua transaksi ini ROAS sekitar 0,9x."
   }
  ],
  "notes": "Sumber: Meta Ads Manager akun Za Wellness Clinic Palembang Ads (hasil = percakapan pesan dimulai, atribusi 7 hari klik atau 1 hari tayangan), diambil 21 Desember 2026. ZA Tracker (Log Chat, Pembayaran, CAPI Log) per 21 Desember 2026 pukul 01.42 WIB. Iklan bernama sama di beberapa set iklan digabung."

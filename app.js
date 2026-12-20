@@ -86,11 +86,11 @@ function tracking(m) {
   const f = t.funnel, win = shortSpan(t.window.from, t.window.to);
   const steps = `<ol class="steps" data-anim aria-label="Dari chat sampai omzet">
     <li><span class="lb">Chat dari iklan</span><b>${num(f.meta_chats)}</b><span class="dl">menurut Meta, ${esc(win)}</span></li>
-    <li><span class="lb">Dicatat admin</span><b>${f.coverage}%</b><span class="dl">chat yang masuk ZA Tracker sejak ${esc(day(t.tracker_start))}</span></li>
+    <li><span class="lb">Tercatat di ZA Tracker</span><b>${f.coverage}%</b><span class="dl">dari chat iklan, sejak tracker aktif ${esc(day(t.tracker_start))}</span></li>
     <li><span class="lb">Pasien membayar</span><b>${f.patients}</b><span class="dl">${rp(f.spend / f.patients)} biaya iklan per pasien</span></li>
     <li class="hot"><span class="lb">Omzet</span><b>${jt(f.revenue)}</b><span class="dl">ROAS ${num(f.revenue / f.spend, 1)}x terhadap biaya ${jt(f.spend)}</span></li></ol>`;
   const c = t.codes, sum = i => c.reduce((a, r) => a + r[i], 0), ro = (o, s) => num(o / s, 1) + 'x';
-  const table = `<div class="tw"><table class="stack"><thead><tr><th>Iklan</th><th class="r">Biaya iklan</th><th class="r">Chat (Meta)</th><th class="r">Dicatat admin</th><th class="r">Pasien</th><th class="r">Omzet</th><th class="r">ROAS</th></tr></thead>
+  const table = `<div class="tw"><table class="stack"><thead><tr><th>Iklan</th><th class="r">Biaya iklan</th><th class="r">Chat (Meta)</th><th class="r">Tercatat di tracker</th><th class="r">Pasien</th><th class="r">Omzet</th><th class="r">ROAS</th></tr></thead>
     <tbody>${[...c].sort((a, b) => b[6] - a[6] || b[2] - a[2]).map(([k, n, s, mc, cc, p, o]) => `<tr class="${p ? 'win' : ''}"><td><span class="code">${esc(k)}</span>${esc(n)}</td><td class="r">${rp(s)}</td><td class="r">${mc}</td><td class="r">${cc}</td><td class="r pt">${p || '–'}</td><td class="r">${o ? rp(o) : '–'}</td><td class="r">${o ? ro(o, s) : '–'}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total ${esc(win)}</td><td class="r">${rp(sum(2))}</td><td class="r">${sum(3)}</td><td class="r">${sum(4)}</td><td class="r">${sum(5)}</td><td class="r">${rp(sum(6))}</td><td class="r">${ro(sum(6), sum(2))}</td></tr></tfoot></table></div>`;
   const note = `<div class="callout"><b>Cara membaca angka ini</b><p>${esc(t.note)}</p></div>`;
@@ -108,10 +108,10 @@ function compare(m, prev) {
     ['Biaya per chat', a.spend / a.chats, b.spend / b.chats, rp, 'cost'], ['Tayangan', a.impressions, b.impressions, x => num(x), 'count'],
     ['Biaya per 1.000 tayangan', a.spend / a.impressions * 1000, b.spend / b.impressions * 1000, rp, 'cost']
   ];
-  const word = (v, k) => k === 'cost' ? (v < 0 ? 'lebih hemat' : 'lebih mahal') : (v > 0 ? 'lebih banyak' : 'lebih sedikit');
+  const word = (v, k) => Math.abs(v) < 5 ? (v > 0 ? 'naik tipis' : 'turun tipis') : k === 'cost' ? (v < 0 ? 'lebih hemat' : 'naik') : (v > 0 ? 'lebih banyak' : 'turun');
   const table = `<div class="tw"><table class="stack"><thead><tr><th>Angka</th><th class="r">${esc(prev.title)}<small>${esc(shortSpan(prev.period.start, prev.period.end))}, ${pd} hari</small></th><th class="r">${esc(m.title)}<small>${esc(shortSpan(m.period.start, m.period.end))}, ${bd} hari</small></th><th class="r">Perubahan</th><th>Artinya</th></tr></thead>
-    <tbody>${rows.map(([t, x, y, f, k]) => { const v = ch(x, y), good = k === 'cost' ? v < 0 : v > 0;
-      return `<tr><td>${t}</td><td class="r mu">${f(x)}</td><td class="r"><b>${f(y)}</b></td><td class="r ${good ? 'up' : 'down'}">${pc(v)}</td><td class="${good ? 'up' : 'down'}">${word(v, k)}</td></tr>`; }).join('')}</tbody></table></div>`;
+    <tbody>${rows.map(([t, x, y, f, k]) => { const v = ch(x, y), good = k === 'cost' ? v < 0 : v > 0, cl = Math.abs(v) < 5 ? 'mu' : good ? 'up' : 'down';
+      return `<tr><td>${t}</td><td class="r mu">${f(x)}</td><td class="r"><b>${f(y)}</b></td><td class="r ${cl}">${pc(v)}</td><td class="${cl}">${word(v, k)}</td></tr>`; }).join('')}</tbody></table></div>`;
   const notes = m.compare_notes ? `<ul class="notes">${m.compare_notes.map(n => `<li><b>${esc(n.t)}</b>${esc(n.x)}</li>`).join('')}</ul>` : '';
   return section('angka', `Dibanding ${prev.title.toLowerCase()}`, 'Angka per hari ikut ditampilkan karena jumlah hari kedua periode berbeda. Sumber: Meta Ads Manager.', table + notes);
 }
@@ -184,7 +184,7 @@ function campaigns(m) {
 function topAds(m) {
   return section('top', 'Iklan teratas', 'Delapan iklan teratas. Urutan termurah hanya menghitung iklan dengan minimal 5 chat.',
     `<div><div class="tools"><div class="seg" id="topsort" role="group" aria-label="Urutkan iklan teratas"><button type="button" data-s="chats" class="on" aria-pressed="true">Chat terbanyak</button><button type="button" data-s="cheap" aria-pressed="false">Termurah per chat</button></div>
-     <div class="lg"><span class="good">Lebih murah dari rata-rata ${rp(m.meta.spend / m.meta.chats)}</span><span>Lebih mahal</span></div></div><div id="toplist" data-anim></div><p class="hint">Klik nama iklan untuk melihat detailnya di tabel Semua iklan.</p></div>`);
+     <div class="lg"><span class="good">Lebih murah dari rata-rata ${rp(m.meta.spend / m.meta.chats)}</span><span>Di atas rata-rata</span></div></div><div id="toplist" data-anim></div><p class="hint">Klik nama iklan untuk melihat detailnya di tabel Semua iklan.</p></div>`);
 }
 
 function drawTop(m) {
@@ -214,7 +214,7 @@ function adsTable(m) {
   const camps = [...new Set(m.ads.map(a => a.campaign).filter(Boolean))];
   const tabs = [['all', `Semua ${m.ads.length}`], ...statuses.map(s => ['s:' + s, `${s} ${m.ads.filter(a => a.status === s).length}`]), ...(camps.length > 1 ? camps.map(c => ['c:' + c, `${c} ${m.ads.filter(a => a.campaign === c).length}`]) : [])];
   const hasCamp = camps.length > 0, hasClicks = m.ads.some(a => a.link_clicks != null), hasRun = m.ads.some(a => a.first);
-  return section('iklan', 'Semua iklan', `Semua iklan yang berbelanja. Klik judul kolom untuk mengurutkan. Hijau berarti biaya per chat lebih murah dari rata-rata ${rp(m.meta.spend / m.meta.chats)}.`,
+  return section('iklan', 'Semua iklan', `Semua iklan yang berbelanja. Klik judul kolom untuk mengurutkan. Angka hijau berarti biaya per chat lebih murah dari rata-rata ${rp(m.meta.spend / m.meta.chats)}.`,
     `<div class="full"><div class="tools"><div class="seg" id="tabs">${tabs.map(([k, l], i) => `<button type="button" data-f="${esc(k)}" class="${i ? '' : 'on'}">${esc(l)}</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Cari nama iklan" aria-label="Cari nama iklan"></div>
      <div class="tw"><table id="tb"><thead><tr><th>#</th><th>Iklan</th>${hasCamp ? '<th>Kampanye</th>' : ''}<th>Status</th><th class="r">Biaya</th><th class="r">Porsi</th><th class="r">Chat</th><th class="r">Biaya/chat</th><th class="r">Vs rata-rata</th><th class="r">Tayangan</th><th class="r">${hasClicks ? 'Klik link' : 'Jangkauan'}</th>${hasRun ? '<th>Tayang</th>' : ''}</tr></thead><tbody></tbody><tfoot></tfoot></table></div></div>`);
 }
@@ -224,7 +224,7 @@ function fillAds(m) {
   const hasCamp = ads.some(a => a.campaign), hasClicks = ads.some(a => a.link_clicks != null), hasRun = ads.some(a => a.first);
   const tb = $('#tb tbody'), chats = ads.reduce((a, r) => a + r.chats, 0);
   tb.innerHTML = ads.map((a, i) => { const c = a.chats ? a.spend / a.chats : 0, dv = a.chats ? ch(avg, c) : null;
-    return `<tr data-s="${esc(a.status)}" data-c="${esc(a.campaign || '')}" data-n="${esc(a.name.toLowerCase())}" data-spend="${a.spend}" data-chats="${a.chats}" data-cpc="${a.chats ? c : 1e12}" data-impr="${a.impressions}" data-clk="${hasClicks ? a.link_clicks : a.reach}" data-dv="${dv ?? 1e12}"><td class="mu">${i + 1}</td><td class="nm">${esc(a.name)}</td>${hasCamp ? `<td class="mu">${esc(a.campaign)}</td>` : ''}<td>${st(a.status)}</td><td class="r">${rp(a.spend)}</td><td class="r mu">${num(a.spend / tot * 100, 1)}%</td><td class="r"><b>${a.chats}</b></td><td class="r">${a.chats ? rp(c) : '–'}</td><td class="r ${a.chats ? (dv <= 0 ? 'up' : 'down') : 'mu'}">${a.chats ? pc(dv) : 'tanpa chat'}</td><td class="r">${num(a.impressions)}</td><td class="r">${num(hasClicks ? a.link_clicks : a.reach)}</td>${hasRun ? `<td class="mu nw">${esc(shortSpan(a.first, a.last))}</td>` : ''}</tr>`; }).join('');
+    return `<tr data-s="${esc(a.status)}" data-c="${esc(a.campaign || '')}" data-n="${esc(a.name.toLowerCase())}" data-spend="${a.spend}" data-chats="${a.chats}" data-cpc="${a.chats ? c : 1e12}" data-impr="${a.impressions}" data-clk="${hasClicks ? a.link_clicks : a.reach}" data-dv="${dv ?? 1e12}"><td class="mu">${i + 1}</td><td class="nm">${esc(a.name)}</td>${hasCamp ? `<td class="mu">${esc(a.campaign)}</td>` : ''}<td>${st(a.status)}</td><td class="r">${rp(a.spend)}</td><td class="r mu">${num(a.spend / tot * 100, 1)}%</td><td class="r"><b>${a.chats}</b></td><td class="r">${a.chats ? rp(c) : '–'}</td><td class="r ${a.chats ? (dv <= 0 ? 'up' : 'down') : 'mu'}">${a.chats ? pc(dv) : 'belum ada chat'}</td><td class="r">${num(a.impressions)}</td><td class="r">${num(hasClicks ? a.link_clicks : a.reach)}</td>${hasRun ? `<td class="mu nw">${esc(shortSpan(a.first, a.last))}</td>` : ''}</tr>`; }).join('');
   const foot = all => { const rs = [...tb.rows].filter(r => !r.hidden), S = k => rs.reduce((t, r) => t + +r.dataset[k], 0), sp = S('spend'), c = S('chats');
     $('#tb tfoot').innerHTML = rs.length ? `<tr><td></td><td>${all ? 'Total' : `Total ${rs.length} iklan yang tampil`}</td>${hasCamp ? '<td></td>' : ''}<td></td><td class="r">${rp(sp)}</td><td class="r">${num(sp / tot * 100, 1)}%</td><td class="r">${c}</td><td class="r">${c ? rp(sp / c) : '–'}</td><td></td><td class="r">${num(S('impr'))}</td><td class="r">${num(S('clk'))}</td>${hasRun ? '<td></td>' : ''}</tr>` : `<tr><td></td><td colspan="${hasCamp ? 10 : 9}" class="mu">Tidak ada iklan yang cocok. Hapus kata pencarian atau pilih Semua.</td></tr>`; };
   foot(true);
