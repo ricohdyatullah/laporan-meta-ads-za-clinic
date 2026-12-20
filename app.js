@@ -14,7 +14,7 @@ const span = p => `${day(p.start)} – ${day(p.end, {day: 'numeric', month: 'sho
 const diffDays = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
 const chipFor = s => /aktif/i.test(s) && !/non/i.test(s) ? 'c-ok' : /tolak/i.test(s) ? 'c-bad' : /tidak tayang/i.test(s) ? 'c-warn' : 'c-off';
 
-let list = [], cache = {};
+let list = [], cache = {}, spy = null;
 const load = async id => cache[id] ??= fetch(`data/${id}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(id); return r.json(); });
 
 const section = (id, title, sub, body) =>
@@ -29,30 +29,34 @@ function spark(vals, cls) {
 
 function hero(m, prev) {
   const t = m.tracking, f = t?.funnel, c = m.meta, a = prev?.meta, dd = m.daily;
-  const lead = `<div class="lead b-lead"><p class="when">${esc(m.title)}, ${esc(span(m.period))}</p><h1>${esc(m.headline)}</h1><p class="sum">${esc(m.lead)}</p></div>`;
-  let main;
-  if (f) {
-    const mx = Math.max(f.spend, f.revenue);
-    main = `<div class="money b-money"><p class="cap">Omzet dibanding biaya iklan, ${esc(span({start: t.window.from, end: t.window.to}))}</p>
-      <div class="roas"><span class="big">${num(f.revenue / f.spend, 1)}x</span><span class="mu">Setiap Rp1 biaya iklan kembali menjadi Rp${num(f.revenue / f.spend, 1)} omzet. ${f.patients} pasien membayar, ${rp(f.spend / f.patients)} biaya iklan per pasien.</span></div>
-      <div class="pair"><div class="lab"><span>Biaya iklan</span><b>${jt(f.spend)}</b></div><div class="track"><i style="width:${f.spend / mx * 100}%" class="cost"></i></div>
-      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i style="width:${f.revenue / mx * 100}%" class="rev"></i></div></div></div>`;
-  } else {
-    main = `<div class="money b-money"><p class="cap">Hasil iklan bulan ini</p>
-      <div class="roas"><span class="big">${num(c.chats)}</span><span class="mu">chat WhatsApp dari iklan, rata-rata ${num(c.chats / m.period.days, 1)} per hari dengan biaya ${rp(c.spend / c.chats)} per chat.</span></div>
-      <p class="fn">Closing belum dilacak pada bulan ini, jadi ROAS belum bisa dihitung.</p></div>`;
-  }
-  const d = (x, y, upGood) => { if (x == null) return '<span class="d mu">bulan pertama</span>'; const v = ch(x, y), g = (v > 0) === upGood; return `<span class="d ${g ? 'gd' : 'pk'}">${pc(v)} dari bulan lalu</span>`; };
+  const d = (x, y, upGood) => { if (x == null) return '<span class="d mu">bulan pertama</span>'; const v = ch(x, y), g = (v > 0) === upGood; return `<span class="d ${g ? 'gd' : 'pk'}">${pc(v)} <span class="mu">vs bulan lalu</span></span>`; };
   const sp = dd ? { spend: dd.map(x => x.spend), chats: dd.map(x => x.chats), cpc: dd.map(x => x.chats ? x.spend / x.chats : 0) } : {};
-  const stats = [
-    ['Biaya iklan', jt(c.spend), d(a?.spend, c.spend, false), spark(sp.spend)],
-    ['Chat WhatsApp', num(c.chats), d(a?.chats, c.chats, true), spark(sp.chats, 'hi')],
-    ['Biaya per chat', rp(c.spend / c.chats), d(a && a.spend / a.chats, c.spend / c.chats, false), spark(sp.cpc)],
-    ['Biaya per 1.000 tayangan', rp(c.spend / c.impressions * 1000), d(a && a.spend / a.impressions, c.spend / c.impressions, false), ''],
-    ['Tayangan', num(c.impressions), d(a?.impressions, c.impressions, true), '']
+  const win = f ? span({start: t.window.from, end: t.window.to}) : '';
+  const k = (label, val, sub, cls = '', sk = '') => `<div class="kc ${cls}"><span class="k">${label}</span><b>${val}</b>${sub}${sk}</div>`;
+  const cards = f ? [
+    k('Pasien membayar', f.patients, `<span class="d mu">${rp(f.spend / f.patients)} biaya iklan per pasien</span>`),
+    k('Omzet', jt(f.revenue), `<span class="d">tercatat di ZA Tracker, ${esc(win)}</span>`, 'fill'),
+    k('ROAS', num(f.revenue / f.spend, 1) + 'x', `<span class="d mu">omzet dibagi biaya iklan, ${esc(win)}</span>`),
+    k('Biaya iklan', jt(c.spend), d(a?.spend, c.spend, false), '', spark(sp.spend)),
+    k('Chat WhatsApp', num(c.chats), d(a?.chats, c.chats, true), '', spark(sp.chats, 'hi')),
+    k('Biaya per chat', rp(c.spend / c.chats), d(a && a.spend / a.chats, c.spend / c.chats, false), '', spark(sp.cpc))
+  ] : [
+    k('Chat WhatsApp', num(c.chats), `<span class="d mu">${num(c.chats / m.period.days, 1)} chat per hari</span>`, 'fill'),
+    k('Biaya per chat', rp(c.spend / c.chats), d(a && a.spend / a.chats, c.spend / c.chats, false)),
+    k('Biaya iklan', jt(c.spend), d(a?.spend, c.spend, false)),
+    k('Tayangan', num(c.impressions), d(a?.impressions, c.impressions, true)),
+    k('Biaya per 1.000 tayangan', rp(c.spend / c.impressions * 1000), d(a && a.spend / a.impressions, c.spend / c.impressions, false)),
+    k('Kampanye aktif', m.campaigns.filter(x => /aktif/i.test(x.status) && !/non/i.test(x.status)).length + ' dari ' + m.campaigns.length, '<span class="d mu">di akhir periode</span>')
   ];
-  const strip = `<div class="strip b-strip">${stats.map(([k, v, dl, s]) => `<div class="st-i"><span class="k">${k}</span><b>${v}</b>${dl}${s}</div>`).join('')}</div>`;
-  return `<div class="bento hero">${lead}${main}${strip}</div>`;
+  let money = '';
+  if (f) { const mx = Math.max(f.spend, f.revenue);
+    money = `<div class="card money"><h3>Omzet dibanding biaya iklan</h3><p class="mu" style="margin:2px 0 6px;font-size:14px">${esc(win)}</p>
+      <div class="lab"><span>Biaya iklan</span><b>${jt(f.spend)}</b></div><div class="track"><i class="cost" style="width:${f.spend / mx * 100}%"></i></div>
+      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i class="rev" style="width:${f.revenue / mx * 100}%"></i></div>
+      <p class="fn">Setiap Rp1 biaya iklan kembali menjadi Rp${num(f.revenue / f.spend, 1)} omzet.</p></div>`; }
+  return `<div class="phead"><h1>${esc(m.title)}: ${esc(span(m.period))}</h1><p class="mu">${m.period.days} hari. Objektif: ${esc(m.objective)}.</p></div>
+    <div class="kpis">${cards.join('')}</div>
+    <div class="two${f ? '' : ' one'}"><div class="card find"><span class="k">Temuan bulan ini</span><h2>${esc(m.headline)}</h2><p>${esc(m.lead)}</p></div>${money}</div>`;
 }
 
 function owner(m) {
@@ -173,6 +177,9 @@ async function show(id) {
     fillAds(m);
     $('#notes').textContent = m.notes || '';
     $('#sec').innerHTML = NAV.filter(([k]) => document.getElementById(k)).map(([k, l]) => `<a href="#${k}" data-sec="${k}">${l}</a>`).join('');
+    spy?.disconnect();
+    spy = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) $('#sec').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.sec === e.target.id)); }); }, {rootMargin: '-30% 0px -60% 0px'});
+    document.querySelectorAll('main section').forEach(x => spy.observe(x));
     document.title = `${m.title}, Laporan Meta Ads – ${list.client || 'Za Wellness Clinic'}`;
   } catch (e) {
     $('#app').innerHTML = `<p class="loading">Laporan ${esc(meta.label)} belum bisa dimuat.</p>`;

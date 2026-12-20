@@ -10,18 +10,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
- <div class="in">
+<div class="shell">
+ <aside class="side">
   <div class="brand"><span class="logo">ZA</span><span><b>Laporan Meta Ads</b><small id="client">Za Wellness Clinic Palembang</small></span></div>
   <label class="pick"><span>Periode laporan</span><select id="month" aria-label="Pilih periode laporan"></select></label>
+  <nav class="sec" id="sec" aria-label="Bagian laporan"></nav>
+  <p class="by">Disusun oleh<br><b>PT FuturaLabs Berkah Teknologi</b></p>
+ </aside>
+ <div class="body">
+  <main id="app"><p class="loading">Memuat laporan…</p></main>
+  <footer class="foot">
+   <p id="notes"></p>
+   <p>Disusun oleh <b>PT FuturaLabs Berkah Teknologi</b>, Jl. Amposari Timur No.78D, Kedungmundu, Tembalang, Semarang</p>
+  </footer>
  </div>
- <nav class="sec" id="sec" aria-label="Bagian laporan"></nav>
-</header>
-<main id="app" class="in"><p class="loading">Memuat laporan…</p></main>
-<footer class="foot in">
- <p id="notes"></p>
- <p>Disusun oleh <b>PT FuturaLabs Berkah Teknologi</b>, Jl. Amposari Timur No.78D, Kedungmundu, Tembalang, Semarang</p>
-</footer>
+</div>
 <script src="app.js"></script>
 </body>
 </html>
