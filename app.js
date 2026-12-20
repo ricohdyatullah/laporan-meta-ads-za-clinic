@@ -20,32 +20,39 @@ const load = async id => cache[id] ??= fetch(`data/${id}.json`, {cache: 'no-cach
 const section = (id, title, sub, body) =>
   `<section id="${id}"><div class="st"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>${body}</section>`;
 
+function spark(vals, cls) {
+  if (!vals || vals.length < 2) return '';
+  const w = 120, h = 32, mx = Math.max(...vals), mn = Math.min(...vals), r = mx - mn || 1;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 3 - (v - mn) / r * (h - 6)).toFixed(1)}`).join(' ');
+  return `<svg class="spark ${cls || ''}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+}
+
 function hero(m, prev) {
-  const t = m.tracking, f = t?.funnel, c = m.meta, a = prev?.meta;
-  const lead = `<div class="lead b-lead"><span class="tag">${esc(m.title)} · ${esc(span(m.period))}</span><h1>${esc(m.headline)}</h1><p>${esc(m.lead)}</p><p class="meta">${m.period.days} hari · Objektif: ${esc(m.objective)}</p></div>`;
-  let money;
+  const t = m.tracking, f = t?.funnel, c = m.meta, a = prev?.meta, dd = m.daily;
+  const lead = `<div class="lead b-lead"><p class="when">${esc(m.title)}, ${esc(span(m.period))}</p><h1>${esc(m.headline)}</h1><p class="sum">${esc(m.lead)}</p></div>`;
+  let main;
   if (f) {
     const mx = Math.max(f.spend, f.revenue);
-    money = `<div class="card money b-money"><small class="mu" style="font-weight:600">ROAS · periode terlacak ${esc(span({start: t.window.from, end: t.window.to}))}</small>
-      <div class="big-roas" style="margin:10px 0 4px">${num(f.revenue / f.spend, 1)}x</div><p class="mu" style="margin:0 0 6px;font-size:14px">Setiap Rp1 biaya iklan kembali menjadi Rp${num(f.revenue / f.spend, 1)} omzet</p>
-      <div class="lab"><span>Biaya iklan</span><b>${jt(f.spend)}</b></div><div class="track"><i style="width:${f.spend / mx * 100}%;background:var(--bar)"></i></div>
-      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i style="width:${f.revenue / mx * 100}%;background:var(--pu)"></i></div></div>`;
+    main = `<div class="money b-money"><p class="cap">Omzet dibanding biaya iklan, ${esc(span({start: t.window.from, end: t.window.to}))}</p>
+      <div class="roas"><span class="big">${num(f.revenue / f.spend, 1)}x</span><span class="mu">Setiap Rp1 biaya iklan kembali menjadi Rp${num(f.revenue / f.spend, 1)} omzet. ${f.patients} pasien membayar, ${rp(f.spend / f.patients)} biaya iklan per pasien.</span></div>
+      <div class="pair"><div class="lab"><span>Biaya iklan</span><b>${jt(f.spend)}</b></div><div class="track"><i style="width:${f.spend / mx * 100}%" class="cost"></i></div>
+      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i style="width:${f.revenue / mx * 100}%" class="rev"></i></div></div></div>`;
   } else {
-    money = `<div class="card money b-money"><small class="mu" style="font-weight:600">Hasil iklan bulan ini</small>
-      <div class="big-roas" style="margin:10px 0 4px">${num(c.chats)}</div><p class="mu" style="margin:0 0 6px;font-size:14px">chat WhatsApp dari iklan, rata-rata ${num(c.chats / m.period.days, 1)} per hari</p>
-      <div class="lab"><span>Biaya per chat</span><b>${rp(c.spend / c.chats)}</b></div>
-      <p class="fn">Closing belum dilacak pada bulan ini, sehingga ROAS belum bisa dihitung.</p></div>`;
+    main = `<div class="money b-money"><p class="cap">Hasil iklan bulan ini</p>
+      <div class="roas"><span class="big">${num(c.chats)}</span><span class="mu">chat WhatsApp dari iklan, rata-rata ${num(c.chats / m.period.days, 1)} per hari dengan biaya ${rp(c.spend / c.chats)} per chat.</span></div>
+      <p class="fn">Closing belum dilacak pada bulan ini, jadi ROAS belum bisa dihitung.</p></div>`;
   }
-  const d = (x, y, upGood) => { if (x == null) return '<span class="d mu">bulan pertama</span>'; const v = ch(x, y), g = (v > 0) === upGood; return `<span class="d ${g ? 'gd' : 'pk'}">${pc(v)} vs bulan lalu</span>`; };
-  const tiles = [];
-  if (f) tiles.push(`<div class="tile hi"><small>Pasien membayar</small><b>${f.patients}</b><span class="d">${rp(f.spend / f.patients)} biaya iklan per pasien</span></div>`,
-                   `<div class="tile"><small>Omzet tercatat</small><b>${jt(f.revenue)}</b><span class="d mu">dari ZA Tracker</span></div>`);
-  tiles.push(`<div class="tile"><small>Biaya iklan</small><b>${jt(c.spend)}</b>${d(a?.spend, c.spend, false)}</div>`,
-             `<div class="tile"><small>Chat WhatsApp</small><b>${num(c.chats)}</b>${d(a?.chats, c.chats, true)}</div>`,
-             `<div class="tile"><small>Biaya per chat</small><b>${rp(c.spend / c.chats)}</b>${d(a && a.spend / a.chats, c.spend / c.chats, false)}</div>`,
-             `<div class="tile"><small>Biaya per 1.000 tayangan</small><b>${rp(c.spend / c.impressions * 1000)}</b>${d(a && a.spend / a.impressions, c.spend / c.impressions, false)}</div>`);
-  if (!f) tiles.push(`<div class="tile"><small>Tayangan</small><b>${num(c.impressions)}</b>${d(a?.impressions, c.impressions, true)}</div>`, `<div class="tile"><small>Kampanye</small><b>${m.campaigns.length}</b><span class="d mu">${m.campaigns.filter(x => /aktif/i.test(x.status) && !/non/i.test(x.status)).length} aktif</span></div>`);
-  return `<div class="bento hero">${lead}${money}${tiles.join('')}</div>`;
+  const d = (x, y, upGood) => { if (x == null) return '<span class="d mu">bulan pertama</span>'; const v = ch(x, y), g = (v > 0) === upGood; return `<span class="d ${g ? 'gd' : 'pk'}">${pc(v)} dari bulan lalu</span>`; };
+  const sp = dd ? { spend: dd.map(x => x.spend), chats: dd.map(x => x.chats), cpc: dd.map(x => x.chats ? x.spend / x.chats : 0) } : {};
+  const stats = [
+    ['Biaya iklan', jt(c.spend), d(a?.spend, c.spend, false), spark(sp.spend)],
+    ['Chat WhatsApp', num(c.chats), d(a?.chats, c.chats, true), spark(sp.chats, 'hi')],
+    ['Biaya per chat', rp(c.spend / c.chats), d(a && a.spend / a.chats, c.spend / c.chats, false), spark(sp.cpc)],
+    ['Biaya per 1.000 tayangan', rp(c.spend / c.impressions * 1000), d(a && a.spend / a.impressions, c.spend / c.impressions, false), ''],
+    ['Tayangan', num(c.impressions), d(a?.impressions, c.impressions, true), '']
+  ];
+  const strip = `<div class="strip b-strip">${stats.map(([k, v, dl, s]) => `<div class="st-i"><span class="k">${k}</span><b>${v}</b>${dl}${s}</div>`).join('')}</div>`;
+  return `<div class="bento hero">${lead}${main}${strip}</div>`;
 }
 
 function owner(m) {
@@ -78,9 +85,9 @@ function tracking(m) {
   const t = m.tracking; if (!t) return '';
   const segs = t.segments.map(s => ({...s, n: diffDays(s.from, s.to)}));
   const bar = `<div class="card"><div class="tl" role="img" aria-label="Linimasa periode laporan">${segs.map(s => `<div class="${s.hot ? 'hot' : ''}" style="flex:${s.n}">${s.n > 3 ? esc(s.label) : ''}</div>`).join('')}</div><div class="tk">${segs.map(s => `<span style="flex:${s.n}">${s.n > 3 ? day(s.from) : ''}</span>`).join('')}</div></div>`;
-  const cards = `<div class="g g3 seg" style="margin-top:14px">${segs.map(s => `<div class="card${s.hot ? ' hot' : ''}"><h3>${esc(day(s.from))}${s.from !== s.to ? ' – ' + esc(day(s.to)) : ''} · ${s.n} hari</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`;
+  const cards = `<div class="g g3 seg" style="margin-top:14px">${segs.map(s => `<div class="card${s.hot ? ' hot' : ''}"><h3>${esc(day(s.from))}${s.from !== s.to ? ' – ' + esc(day(s.to)) : ''}, ${s.n} hari</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`;
   const f = t.funnel;
-  const flow = `<div class="flow"><div class="card"><b>${num(f.meta_chats)}</b><small>chat dari iklan (Meta) di periode terlacak</small></div><div class="card"><b>${f.coverage}%</b><small>chat tercatat admin sejak tracker aktif ${esc(day(t.tracker_start))}</small></div><div class="card"><b>${f.patients}</b><small>pasien membayar · ${rp(f.spend / f.patients)} biaya iklan per pasien</small></div><div class="card hot"><b>${jt(f.revenue)}</b><small>omzet · ROAS ${num(f.revenue / f.spend, 1)}x</small></div></div>`;
+  const flow = `<div class="flow"><div class="card"><b>${num(f.meta_chats)}</b><small>chat dari iklan (Meta) di periode terlacak</small></div><div class="card"><b>${f.coverage}%</b><small>chat tercatat admin sejak tracker aktif ${esc(day(t.tracker_start))}</small></div><div class="card"><b>${f.patients}</b><small>pasien membayar, ${rp(f.spend / f.patients)} biaya iklan per pasien</small></div><div class="card hot"><b>${jt(f.revenue)}</b><small>omzet, ROAS ${num(f.revenue / f.spend, 1)}x</small></div></div>`;
   const c = t.codes, sum = i => c.reduce((a, r) => a + r[i], 0), ro = (o, s) => num(o / s, 1) + 'x';
   const table = `<div class="card tw"><table class="stack"><thead><tr><th>Iklan</th><th class="r">Biaya iklan</th><th class="r">Chat (Meta)</th><th class="r">Dicatat admin</th><th class="r">Pasien</th><th class="r">Omzet</th><th class="r">ROAS</th></tr></thead><tbody>${c.map(([k, n, s, mc, cc, p, o]) => `<tr class="${p ? 'win' : ''}"><td><span class="code">${esc(k)}</span>${esc(n)}</td><td class="r">${rp(s)}</td><td class="r">${mc}</td><td class="r">${cc}</td><td class="r">${p ? `<b class="gd">${p}</b>` : '–'}</td><td class="r">${o ? rp(o) : '–'}</td><td class="r">${o ? ro(o, s) : '–'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total ${esc(day(t.window.from))} – ${esc(day(t.window.to))}</td><td class="r">${rp(sum(2))}</td><td class="r">${sum(3)}</td><td class="r">${sum(4)}</td><td class="r">${sum(5)}</td><td class="r">${rp(sum(6))}</td><td class="r">${ro(sum(6), sum(2))}</td></tr></tfoot></table><p class="fn">Kode iklan ikut terkirim di pesan WhatsApp pertama calon pasien. Garis hijau = sudah ada pasien yang membayar.</p></div>`;
   const note = `<div class="card note"><small class="mu">Cara membaca angka ini</small><b class="big">ROAS ${num(f.revenue / f.spend, 1)}x minimal</b><p>${esc(t.note)}</p></div>`;
@@ -96,7 +103,7 @@ function insights(m) {
 function trend(m) {
   if (!m.daily) return '';
   const d = m.daily, mx = Math.max(...d.map(x => x.chats)), hotFrom = (m.phases || []).find(p => p.hot)?.from ?? 1e9;
-  const bars = `<div class="days" role="img" aria-label="Grafik chat WhatsApp per hari">${d.map((x, i) => `<i class="${i >= hotFrom ? 'hot' : ''}" style="height:${x.chats / mx * 100}%" title="${esc(day(x.date))}: ${x.chats} chat · ${rp(x.spend)}"></i>`).join('')}</div>`;
+  const bars = `<div class="days" role="img" aria-label="Grafik chat WhatsApp per hari">${d.map((x, i) => `<i class="${i >= hotFrom ? 'hot' : ''}" style="height:${x.chats / mx * 100}%" title="${esc(day(x.date))}: ${x.chats} chat, ${rp(x.spend)}"></i>`).join('')}</div>`;
   const ticks = [0, Math.round(d.length / 3), Math.round(d.length * 2 / 3), d.length - 1].map(i => `<span>${esc(day(d[i].date))}</span>`).join('');
   const ph = m.phases ? `<div class="ph">${m.phases.map(p => { const x = d.slice(p.from, p.to + 1); return `<div class="${p.hot ? 'hot' : ''}"><small>${esc(p.label)}</small><b>${num(x.reduce((a, y) => a + y.chats, 0) / x.length, 1)} chat/hari</b><small>${esc(p.note)}</small></div>`; }).join('')}</div>` : '';
   return section('tren', 'Tren chat harian', 'Jumlah chat WhatsApp baru per hari dari iklan Meta. Arahkan kursor ke batang untuk melihat angkanya.', `<div class="card">${bars}<div class="ax">${ticks}</div>${ph}</div>`);
@@ -104,7 +111,7 @@ function trend(m) {
 
 function campaigns(m) {
   const tot = m.meta.spend, tc = m.meta.chats;
-  return section('kampanye', 'Kinerja per kampanye', '', `<div class="g g2">${m.campaigns.map(c => `<div class="card cc"><h3>${esc(c.name)} <span class="chip ${chipFor(c.status)}">${esc(c.status)}</span></h3>${c.role ? `<p class="role">${esc(c.role)}</p>` : ''}<div class="cg"><div><small>Biaya</small><b>${jt(c.spend)}</b></div><div><small>Chat</small><b>${num(c.chats)}</b></div><div><small>Biaya/chat</small><b class="${c.spend / c.chats <= tot / tc ? 'gd' : 'pk'}">${c.chats ? rp(c.spend / c.chats) : '–'}</b></div>${c.budget ? `<div><small>Anggaran harian</small><b>${rp(c.budget)}</b></div>` : ''}</div><div class="bt"><i style="width:${c.spend / tot * 100}%"></i></div><small class="mu">${num(c.spend / tot * 100)}% dari total biaya · ${num(c.chats / tc * 100)}% dari total chat</small></div>`).join('')}</div>`);
+  return section('kampanye', 'Kinerja per kampanye', '', `<div class="g g2">${m.campaigns.map(c => `<div class="card cc"><h3>${esc(c.name)} <span class="chip ${chipFor(c.status)}">${esc(c.status)}</span></h3>${c.role ? `<p class="role">${esc(c.role)}</p>` : ''}<div class="cg"><div><small>Biaya</small><b>${jt(c.spend)}</b></div><div><small>Chat</small><b>${num(c.chats)}</b></div><div><small>Biaya/chat</small><b class="${c.spend / c.chats <= tot / tc ? 'gd' : 'pk'}">${c.chats ? rp(c.spend / c.chats) : '–'}</b></div>${c.budget ? `<div><small>Anggaran harian</small><b>${rp(c.budget)}</b></div>` : ''}</div><div class="bt"><i style="width:${c.spend / tot * 100}%"></i></div><small class="mu">${num(c.spend / tot * 100)}% dari total biaya, ${num(c.chats / tc * 100)}% dari total chat</small></div>`).join('')}</div>`);
 }
 
 function topAds(m) {
@@ -154,7 +161,7 @@ function recs(m) {
   return h;
 }
 
-const NAV = [['ringkasan', 'Ringkasan'], ['angka', 'Vs bulan lalu'], ['cakupan', 'Pelacakan'], ['pasien', 'Pasien & omzet'], ['insight', 'Insight'], ['tren', 'Tren'], ['kampanye', 'Kampanye'], ['top', 'Iklan teratas'], ['tindak', 'Tindak lanjut'], ['iklan', 'Semua iklan'], ['topup', 'Top up'], ['rekomendasi', 'Rekomendasi']];
+const NAV = [['ringkasan', 'Ringkasan owner'], ['angka', 'Vs bulan lalu'], ['cakupan', 'Pelacakan'], ['pasien', 'Pasien & omzet'], ['insight', 'Insight'], ['tren', 'Tren'], ['kampanye', 'Kampanye'], ['top', 'Iklan teratas'], ['tindak', 'Tindak lanjut'], ['iklan', 'Semua iklan'], ['topup', 'Top up'], ['rekomendasi', 'Rekomendasi']];
 
 async function show(id) {
   const i = list.findIndex(x => x.id === id), cur = i < 0 ? 0 : i;
@@ -166,7 +173,7 @@ async function show(id) {
     fillAds(m);
     $('#notes').textContent = m.notes || '';
     $('#sec').innerHTML = NAV.filter(([k]) => document.getElementById(k)).map(([k, l]) => `<a href="#${k}" data-sec="${k}">${l}</a>`).join('');
-    document.title = `${m.title} · Laporan Meta Ads – ${list.client || 'Za Wellness Clinic'}`;
+    document.title = `${m.title}, Laporan Meta Ads – ${list.client || 'Za Wellness Clinic'}`;
   } catch (e) {
     $('#app').innerHTML = `<p class="loading">Laporan ${esc(meta.label)} belum bisa dimuat.</p>`;
   }
