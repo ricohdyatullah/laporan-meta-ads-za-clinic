@@ -1,0 +1,803 @@
+{
+ "id": "2026-12",
+ "no": 2,
+ "title": "Bulan ke-2",
+ "period": {
+  "start": "2026-11-20",
+  "end": "2026-12-20",
+  "days": 31
+ },
+ "objective": "Percakapan pesan dimulai, dan Pembelian (kampanye SALES)",
+ "headline": "Iklan membawa 7 pasien dan omzet Rp26,84 juta",
+ "lead": "Bulan pertama hasil iklan bisa dilacak sampai pasien membayar. Pada 3–19 Desember, setiap Rp1 biaya iklan kembali menjadi Rp4,3 omzet, sementara biaya iklan bulanan 12% lebih hemat.",
+ "owner": [
+  {
+   "q": "Berapa biaya iklan bulan ini?",
+   "a": "Rp11,93 jt",
+   "p": "12% lebih hemat dari bulan ke-1, tetapi iklan tampil 8% lebih sering."
+  },
+  {
+   "q": "Apakah iklan membawa pasien?",
+   "a": "Ya, 7 pasien",
+   "p": "Omzet Rp26,84 jt tercatat di ZA Tracker (3–19 Des). Setiap Rp1 iklan kembali menjadi Rp4,3.",
+   "hot": true
+  },
+  {
+   "q": "Apa yang dilakukan bulan depan?",
+   "a": "Fokus ke pemenang",
+   "p": "Anggaran dipindah ke 5 iklan yang sudah menghasilkan pasien, dan iklan yang tidak menghasilkan dihentikan."
+  }
+ ],
+ "meta": {
+  "spend": 11925581,
+  "chats": 414,
+  "impressions": 443152,
+  "link_clicks": 1910
+ },
+ "compare_notes": [
+  {
+   "t": "Biaya tayang jauh lebih murah",
+   "x": "Biaya per 1.000 tayangan turun dari sekitar Rp33 ribu ke Rp26.911 (−18,7%). Anggaran lebih kecil, tetapi iklan dilihat lebih banyak orang."
+  },
+  {
+   "t": "Biaya per chat relatif stabil",
+   "x": "Naik tipis 3,7% (Rp27.769 ke Rp28.806), saat fokus mulai bergeser dari mengejar chat ke mengejar pasien."
+  },
+  {
+   "t": "Chat lebih sedikit, kualitas mulai terukur",
+   "x": "Chat turun 15% karena anggaran lebih kecil dan dua minggu pengujian creative baru. Sebagai gantinya, kini terlihat iklan mana yang benar-benar menghasilkan pasien."
+  }
+ ],
+ "daily": [
+  {
+   "date": "2026-11-20",
+   "chats": 10,
+   "spend": 336948
+  },
+  {
+   "date": "2026-11-21",
+   "chats": 13,
+   "spend": 398904
+  },
+  {
+   "date": "2026-11-22",
+   "chats": 23,
+   "spend": 443812
+  },
+  {
+   "date": "2026-11-23",
+   "chats": 20,
+   "spend": 459166
+  },
+  {
+   "date": "2026-11-24",
+   "chats": 11,
+   "spend": 447325
+  },
+  {
+   "date": "2026-11-25",
+   "chats": 13,
+   "spend": 273234
+  },
+  {
+   "date": "2026-11-26",
+   "chats": 19,
+   "spend": 362987
+  },
+  {
+   "date": "2026-11-27",
+   "chats": 9,
+   "spend": 317913
+  },
+  {
+   "date": "2026-11-28",
+   "chats": 13,
+   "spend": 355038
+  },
+  {
+   "date": "2026-11-29",
+   "chats": 19,
+   "spend": 513922
+  },
+  {
+   "date": "2026-11-30",
+   "chats": 29,
+   "spend": 541095
+  },
+  {
+   "date": "2026-12-01",
+   "chats": 14,
+   "spend": 331902
+  },
+  {
+   "date": "2026-12-02",
+   "chats": 14,
+   "spend": 450119
+  },
+  {
+   "date": "2026-12-03",
+   "chats": 21,
+   "spend": 465670
+  },
+  {
+   "date": "2026-12-04",
+   "chats": 9,
+   "spend": 402741
+  },
+  {
+   "date": "2026-12-05",
+   "chats": 10,
+   "spend": 369314
+  },
+  {
+   "date": "2026-12-06",
+   "chats": 15,
+   "spend": 276412
+  },
+  {
+   "date": "2026-12-07",
+   "chats": 10,
+   "spend": 336904
+  },
+  {
+   "date": "2026-12-08",
+   "chats": 10,
+   "spend": 236467
+  },
+  {
+   "date": "2026-12-09",
+   "chats": 9,
+   "spend": 248501
+  },
+  {
+   "date": "2026-12-10",
+   "chats": 10,
+   "spend": 225380
+  },
+  {
+   "date": "2026-12-11",
+   "chats": 9,
+   "spend": 255601
+  },
+  {
+   "date": "2026-12-12",
+   "chats": 5,
+   "spend": 164407
+  },
+  {
+   "date": "2026-12-13",
+   "chats": 10,
+   "spend": 314334
+  },
+  {
+   "date": "2026-12-14",
+   "chats": 3,
+   "spend": 201364
+  },
+  {
+   "date": "2026-12-15",
+   "chats": 5,
+   "spend": 289063
+  },
+  {
+   "date": "2026-12-16",
+   "chats": 17,
+   "spend": 630751
+  },
+  {
+   "date": "2026-12-17",
+   "chats": 22,
+   "spend": 690163
+  },
+  {
+   "date": "2026-12-18",
+   "chats": 17,
+   "spend": 620137
+  },
+  {
+   "date": "2026-12-19",
+   "chats": 11,
+   "spend": 496509
+  },
+  {
+   "date": "2026-12-20",
+   "chats": 14,
+   "spend": 469498
+  }
+ ],
+ "phases": [
+  {
+   "from": 0,
+   "to": 13,
+   "label": "20 Nov – 3 Des",
+   "note": "creative awal"
+  },
+  {
+   "from": 14,
+   "to": 25,
+   "label": "4 – 15 Des",
+   "note": "uji creative baru, anggaran harian lebih kecil"
+  },
+  {
+   "from": 26,
+   "to": 30,
+   "label": "16 – 20 Des",
+   "note": "SALES dan creative baru tayang",
+   "hot": true
+  }
+ ],
+ "tracking": {
+  "window": {
+   "from": "2026-12-03",
+   "to": "2026-12-19"
+  },
+  "tracker_start": "2026-12-08",
+  "segments": [
+   {
+    "label": "Hanya data chat",
+    "from": "2026-11-20",
+    "to": "2026-12-02",
+    "text": "Jumlah chat dan biaya diketahui dari Meta. Berapa yang menjadi pasien belum bisa diketahui, karena pencatatan per iklan belum ada."
+   },
+   {
+    "label": "Terlacak sampai omzet",
+    "from": "2026-12-03",
+    "to": "2026-12-19",
+    "text": "Sejak 8 Desember setiap chat dicatat admin dengan kode iklan sampai pembayaran, ditambah satu closing 3 Desember yang diinput mundur.",
+    "hot": true
+   },
+   {
+    "label": "Belum diinput",
+    "from": "2026-12-20",
+    "to": "2026-12-20",
+    "text": "Chat hari terakhir belum diinput admin saat laporan disusun."
+   }
+  ],
+  "funnel": {
+   "meta_chats": 193,
+   "coverage": 88,
+   "patients": 7,
+   "revenue": 26839000,
+   "spend": 6223718
+  },
+  "codes": [
+   [
+    "ST",
+    "Slimming + Tightening",
+    125601,
+    3,
+    3,
+    1,
+    9000000
+   ],
+   [
+    "HM",
+    "HIFU MPT Hyperlift",
+    569153,
+    10,
+    6,
+    2,
+    13540000
+   ],
+   [
+    "CS",
+    "Calmedi Retinal Pro-3 Serum",
+    254335,
+    15,
+    14,
+    1,
+    999000
+   ],
+   [
+    "NF",
+    "Nano Fat Burning",
+    1393714,
+    32,
+    12,
+    1,
+    1500000
+   ],
+   [
+    "BP",
+    "Body Contouring / Bodysculp Pro 3",
+    1455133,
+    49,
+    38,
+    2,
+    1800000
+   ],
+   [
+    "TB",
+    "Tarik Benang",
+    1142085,
+    62,
+    31,
+    0,
+    0
+   ],
+   [
+    "PB",
+    "Paket Slimming Berdua",
+    533531,
+    1,
+    1,
+    0,
+    0
+   ],
+   [
+    "SL",
+    "Slimming Luar Kota",
+    175745,
+    5,
+    4,
+    0,
+    0
+   ],
+   [
+    "HV",
+    "HIFU Vagina",
+    152546,
+    2,
+    1,
+    0,
+    0
+   ],
+   [
+    "KL",
+    "Korean Look",
+    140517,
+    5,
+    0,
+    0,
+    0
+   ],
+   [
+    "SH",
+    "Slimming Holistik",
+    139056,
+    3,
+    3,
+    0,
+    0
+   ],
+   [
+    "SN",
+    "Sesak Napas",
+    126098,
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    "BT",
+    "Botox",
+    16204,
+    2,
+    0,
+    0,
+    0
+   ]
+  ],
+  "note": "Biaya iklan 3–7 Desember dihitung penuh, padahal tracker baru aktif 8 Desember dan baru satu closing yang tercatat di tanggal itu (HIFU MPT Hyperlift, Rp12,34 jt, diinput 13 Desember). Jika ada closing lain, ROAS sebenarnya lebih tinggi, jadi 4,3x adalah angka minimal."
+ },
+ "campaigns": [
+  {
+   "name": "TOFU",
+   "status": "Aktif",
+   "spend": 10754311,
+   "chats": 405,
+   "role": "Mendatangkan chat WhatsApp sebanyak mungkin"
+  },
+  {
+   "name": "SALES",
+   "status": "Aktif sejak 16 Des",
+   "spend": 1171270,
+   "chats": 9,
+   "role": "Mencari calon pasien yang siap membeli paket. Sudah menghasilkan minimal 1 pasien (Rp9 jt); masih tahap belajar."
+  }
+ ],
+ "followups": [
+  {
+   "t": "Fokuskan anggaran ke kampanye TOFU",
+   "s": "Dijalankan",
+   "k": "ok",
+   "x": "90% biaya bulan ini ada di TOFU, dengan biaya per chat Rp26.554."
+  },
+  {
+   "t": "Pantau konsep Anti Lapar di TOFU",
+   "s": "Diganti",
+   "k": "warn",
+   "x": "Injeksi Anti Lapar tayang 4 hari tanpa chat, lalu diganti konsep Fat Burning. Dua materi Injeksi Fat Burning (CL-01 dan CL-12) ditolak Meta, sisanya belum menghasilkan chat."
+  },
+  {
+   "t": "Naikkan anggaran Tarik Benang bertahap",
+   "s": "Dijalankan",
+   "k": "ok",
+   "x": "Chat naik dua kali lipat (60 menjadi 120) dan biaya per chat turun (Rp19.343 menjadi Rp18.694). Namun belum ada chat yang menjadi pasien."
+  },
+  {
+   "t": "Uji Botox Tofu lebih lanjut",
+   "s": "Dihentikan",
+   "k": "off",
+   "x": "Hasilnya tidak bertahan: 2 chat dengan biaya Rp41.290 per chat. Dihentikan 5 Desember."
+  },
+  {
+   "t": "Hentikan kreatif boros",
+   "s": "Dijalankan",
+   "k": "ok",
+   "x": "Rejuran Healer, Retinal Pro-3, dan Slimming Luar Kota 3 tidak ditayangkan lagi."
+  },
+  {
+   "t": "Evaluasi 3 in 1 Magic Reguler",
+   "s": "Diganti",
+   "k": "ok",
+   "x": "Tidak ditayangkan lagi. Slot slimming diisi Body Contouring: 53 chat dengan Rp26.375 per chat, dan sudah menghasilkan 2 pasien."
+  }
+ ],
+ "ads": [
+  {
+   "name": "TARIK BENANG",
+   "campaign": "TOFU",
+   "status": "Aktif",
+   "spend": 2243250,
+   "chats": 120,
+   "impressions": 64283,
+   "link_clicks": 343,
+   "first": "2026-11-20",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "NANO FAT BURNING",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 1718302,
+   "chats": 65,
+   "impressions": 29746,
+   "link_clicks": 201,
+   "first": "2026-11-20",
+   "last": "2026-12-10"
+  },
+  {
+   "name": "BODY CONTOURING",
+   "campaign": "TOFU",
+   "status": "Aktif",
+   "spend": 1397880,
+   "chats": 53,
+   "impressions": 45317,
+   "link_clicks": 228,
+   "first": "2026-12-11",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "HIFU MPT HYPERLIFT",
+   "campaign": "TOFU",
+   "status": "Aktif",
+   "spend": 1180943,
+   "chats": 41,
+   "impressions": 31510,
+   "link_clicks": 184,
+   "first": "2026-11-20",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "Sesak Napas Pakai Baju, Perut Penuh Gas",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 871214,
+   "chats": 24,
+   "impressions": 36541,
+   "link_clicks": 176,
+   "first": "2026-11-20",
+   "last": "2026-12-05"
+  },
+  {
+   "name": "CALMEDI RETINAL PRO-3 SERUM",
+   "campaign": "TOFU",
+   "status": "Aktif",
+   "spend": 711591,
+   "chats": 38,
+   "impressions": 18030,
+   "link_clicks": 90,
+   "first": "2026-11-20",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "SLIMMING BERDUA",
+   "campaign": "SALES",
+   "status": "Aktif",
+   "spend": 550797,
+   "chats": 1,
+   "impressions": 111331,
+   "link_clicks": 163,
+   "first": "2026-12-18",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "HIFU VAGINA",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 473932,
+   "chats": 17,
+   "impressions": 11310,
+   "link_clicks": 46,
+   "first": "2026-11-20",
+   "last": "2026-12-14"
+  },
+  {
+   "name": "SLIMMING LUAR KOTA 2",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 411306,
+   "chats": 19,
+   "impressions": 9101,
+   "link_clicks": 41,
+   "first": "2026-11-20",
+   "last": "2026-12-05"
+  },
+  {
+   "name": "KOREAN LOOK",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 318839,
+   "chats": 11,
+   "impressions": 9884,
+   "link_clicks": 29,
+   "first": "2026-11-20",
+   "last": "2026-12-05"
+  },
+  {
+   "name": "PAKET SLIMMING BERDUA 1",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 263989,
+   "chats": 1,
+   "impressions": 5366,
+   "link_clicks": 27,
+   "first": "2026-11-27",
+   "last": "2026-12-11"
+  },
+  {
+   "name": "Bodysculp Pro 3",
+   "campaign": "SALES",
+   "status": "Aktif",
+   "spend": 218606,
+   "chats": 1,
+   "impressions": 13737,
+   "link_clicks": 126,
+   "first": "2026-12-16",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "PROMO TREATMENT 50%",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 171675,
+   "chats": 3,
+   "impressions": 4446,
+   "link_clicks": 19,
+   "first": "2026-11-24",
+   "last": "2026-11-26"
+  },
+  {
+   "name": "POSTER 1",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 161262,
+   "chats": 4,
+   "impressions": 3755,
+   "link_clicks": 50,
+   "first": "2026-11-24",
+   "last": "2026-12-02"
+  },
+  {
+   "name": "Slimming Holistik",
+   "campaign": "SALES",
+   "status": "Aktif",
+   "spend": 140590,
+   "chats": 3,
+   "impressions": 6846,
+   "link_clicks": 29,
+   "first": "2026-12-16",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "HIFU MPT 500 Shoot",
+   "campaign": "SALES",
+   "status": "Aktif",
+   "spend": 133955,
+   "chats": 1,
+   "impressions": 7179,
+   "link_clicks": 47,
+   "first": "2026-12-18",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "Slimming + Tightening",
+   "campaign": "SALES",
+   "status": "Aktif",
+   "spend": 127322,
+   "chats": 3,
+   "impressions": 15663,
+   "link_clicks": 25,
+   "first": "2026-12-16",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "FAT BURNING 6",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 123839,
+   "chats": 0,
+   "impressions": 2707,
+   "link_clicks": 5,
+   "first": "2026-12-14",
+   "last": "2026-12-18"
+  },
+  {
+   "name": "INJEKSI FAT BURNING 2",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 118723,
+   "chats": 1,
+   "impressions": 2194,
+   "link_clicks": 11,
+   "first": "2026-12-13",
+   "last": "2026-12-14"
+  },
+  {
+   "name": "INJEKSI FAT BURNING 4",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 104632,
+   "chats": 0,
+   "impressions": 2154,
+   "link_clicks": 2,
+   "first": "2026-12-13",
+   "last": "2026-12-18"
+  },
+  {
+   "name": "POSTER 3",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 102729,
+   "chats": 0,
+   "impressions": 2533,
+   "link_clicks": 28,
+   "first": "2026-11-24",
+   "last": "2026-12-02"
+  },
+  {
+   "name": "BOTOX TOFU",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 82580,
+   "chats": 2,
+   "impressions": 1707,
+   "link_clicks": 5,
+   "first": "2026-11-20",
+   "last": "2026-12-05"
+  },
+  {
+   "name": "SLIM LUAR KOTA TEST 1",
+   "campaign": "TOFU",
+   "status": "Aktif",
+   "spend": 73694,
+   "chats": 4,
+   "impressions": 2046,
+   "link_clicks": 6,
+   "first": "2026-12-13",
+   "last": "2026-12-20"
+  },
+  {
+   "name": "FAT BURNING 5",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 68172,
+   "chats": 0,
+   "impressions": 1719,
+   "link_clicks": 4,
+   "first": "2026-12-14",
+   "last": "2026-12-18"
+  },
+  {
+   "name": "POSTER 2",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 47230,
+   "chats": 1,
+   "impressions": 1448,
+   "link_clicks": 19,
+   "first": "2026-11-24",
+   "last": "2026-12-02"
+  },
+  {
+   "name": "SLIM LUAR KOTA TEST 3",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 38399,
+   "chats": 0,
+   "impressions": 1185,
+   "link_clicks": 3,
+   "first": "2026-12-13",
+   "last": "2026-12-18"
+  },
+  {
+   "name": "SLIM LUAR KOTA TEST 2",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 27104,
+   "chats": 0,
+   "impressions": 695,
+   "link_clicks": 2,
+   "first": "2026-12-13",
+   "last": "2026-12-18"
+  },
+  {
+   "name": "POSTER 4",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 16987,
+   "chats": 1,
+   "impressions": 223,
+   "link_clicks": 1,
+   "first": "2026-11-25",
+   "last": "2026-12-02"
+  },
+  {
+   "name": "INJEKSI ANTI LAPAR",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 12292,
+   "chats": 0,
+   "impressions": 248,
+   "link_clicks": 0,
+   "first": "2026-11-20",
+   "last": "2026-11-23"
+  },
+  {
+   "name": "HIFU MPT",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 8492,
+   "chats": 0,
+   "impressions": 115,
+   "link_clicks": 0,
+   "first": "2026-11-20",
+   "last": "2026-11-23"
+  },
+  {
+   "name": "CALMEDI RETINAL PRO-3 SERUM Hook 2",
+   "campaign": "TOFU",
+   "status": "Berhenti",
+   "spend": 5255,
+   "chats": 0,
+   "impressions": 133,
+   "link_clicks": 0,
+   "first": "2026-11-20",
+   "last": "2026-12-02"
+  }
+ ],
+ "recommendations": [
+  "Pindahkan anggaran ke iklan yang sudah membawa pasien: Slimming + Tightening, HIFU MPT Hyperlift, Calmedi Retinal Serum, Nano Fat Burning, dan Body Contouring. Naikkan bertahap sekitar 20% per beberapa hari.",
+  "Hentikan iklan yang tidak menghasilkan: Slimming Berdua (Rp550 ribu, 1 chat, 0 pasien), Fat Burning 5 dan 6, dan Injeksi Fat Burning 4.",
+  "Ukur dengan biaya per pasien, bukan biaya per chat, ditinjau setiap minggu bersama tim ZA.",
+  "Beri kampanye SALES waktu 7–14 hari lagi sebelum dinilai.",
+  "Lengkapi pencatatan admin: tahap booking dan kunjungan, nomor WhatsApp lengkap, dan input di hari yang sama, supaya bulan depan seluruh hari terlacak."
+ ],
+ "watch": [
+  {
+   "t": "Tarik Benang",
+   "x": "Chat terbanyak dan termurah (120 chat, Rp18.694 per chat), tetapi 31 chat tercatat belum ada yang membayar. Penawaran dan skrip balasan baru akan diuji bersama admin."
+  },
+  {
+   "t": "Data pembelian di Meta",
+   "x": "Lima data pembelian sudah dikirim ke Meta, tetapi belum terhubung ke iklan karena WhatsApp admin belum memakai API resmi. Opsi BSP (misalnya 360dialog, sekitar $59 per bulan) akan disiapkan untuk diputuskan bersama."
+  },
+  {
+   "t": "Dua transaksi besar",
+   "x": "HIFU MPT Hyperlift Rp12,34 jt dan paket slimming Rp9 jt menyumbang 80% omzet. Tanpa keduanya, ROAS sekitar 0,9x."
+  }
+ ],
+ "notes": "Sumber: Meta Ads Manager akun Za Wellness Clinic Palembang Ads (hasil = percakapan pesan dimulai, atribusi 7 hari klik atau 1 hari tayangan), diambil 21 Desember 2026. ZA Tracker (Log Chat, Pembayaran, CAPI Log) per 21 Desember 2026 pukul 01.42 WIB. Iklan bernama sama di beberapa set iklan digabung."
+}

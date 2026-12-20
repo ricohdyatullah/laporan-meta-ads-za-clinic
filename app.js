@@ -1,0 +1,181 @@
+/* Dashboard laporan bulanan Meta Ads.
+   Setiap bulan = satu file data/<id>.json, didaftarkan di data/months.json (terbaru di atas).
+   Lihat README.md untuk format data. */
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp' + Math.round(n).toLocaleString('id-ID');
+const jt = n => 'Rp' + (n / 1e6).toLocaleString('id-ID', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + '\u00a0jt';
+const num = (n, d = 0) => Number(n).toLocaleString('id-ID', {maximumFractionDigits: d});
+const pc = n => (n > 0 ? '+' : '') + num(n, 1) + '%';
+const ch = (a, b) => (b - a) / a * 100;
+const day = (s, opt = {day: 'numeric', month: 'short'}) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('id-ID', opt); };
+const span = p => `${day(p.start)} – ${day(p.end, {day: 'numeric', month: 'short', year: 'numeric'})}`;
+const diffDays = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5) + 1;
+const chipFor = s => /aktif/i.test(s) && !/non/i.test(s) ? 'c-ok' : /tolak/i.test(s) ? 'c-bad' : /tidak tayang/i.test(s) ? 'c-warn' : 'c-off';
+
+let list = [], cache = {};
+const load = async id => cache[id] ??= fetch(`data/${id}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(id); return r.json(); });
+
+const section = (id, title, sub, body) =>
+  `<section id="${id}"><div class="st"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>${body}</section>`;
+
+function hero(m) {
+  const t = m.tracking, f = t?.funnel;
+  let side;
+  if (f) {
+    const mx = Math.max(f.spend, f.revenue);
+    side = `<div class="card money"><div class="cap">Periode terlacak · ${esc(span({start: t.window.from, end: t.window.to}))}</div>
+      <div class="lab"><span>Biaya iklan Meta</span><b>${jt(f.spend)}</b></div><div class="track"><i style="width:${f.spend / mx * 100}%;background:var(--bar)"></i></div>
+      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i style="width:${f.revenue / mx * 100}%;background:linear-gradient(90deg,var(--pu),var(--pk))"></i></div>
+      <div class="ft"><div><b>${f.patients}</b><small>pasien bayar</small></div><div><b>${rp(f.spend / f.patients)}</b><small>biaya iklan per pasien</small></div><div><b>${num(f.revenue / f.spend, 1)}x</b><small>ROAS</small></div></div></div>`;
+  } else {
+    const c = m.meta;
+    side = `<div class="card money"><div class="cap">Hasil iklan bulan ini</div>
+      <div class="lab"><span>Chat WhatsApp dari iklan</span><b>${num(c.chats)}</b></div>
+      <div class="lab"><span>Biaya per chat</span><b>${rp(c.spend / c.chats)}</b></div>
+      <div class="ft"><div><b>${jt(c.spend)}</b><small>biaya iklan</small></div><div><b>${num(c.impressions / 1000)} rb</b><small>tayangan</small></div><div><b>${num(c.chats / m.period.days, 1)}</b><small>chat per hari</small></div></div>
+      <p class="fn">Closing belum dilacak pada bulan ini, sehingga ROAS belum bisa dihitung.</p></div>`;
+  }
+  return `<div class="hero"><div class="lead"><span class="tag">${esc(m.title)} · ${esc(span(m.period))}</span><h1>${esc(m.headline)}</h1><p>${esc(m.lead)}</p><p class="meta">${m.period.days} hari · Objektif: ${esc(m.objective)}</p></div>${side}</div>`;
+}
+
+function owner(m) {
+  return section('ringkasan', 'Ringkasan untuk owner', 'Pertanyaan utama bulan ini, dijawab singkat.',
+    `<div class="g g3 own">${m.owner.map(o => `<div class="card${o.hot ? ' hot' : ''}"><div class="q">${esc(o.q)}</div><div class="a">${esc(o.a)}</div><p>${esc(o.p)}</p></div>`).join('')}</div>`);
+}
+
+function kpis(m, prev) {
+  const a = prev?.meta, b = m.meta, pd = prev?.period.days, bd = m.period.days;
+  const items = [
+    ['Biaya iklan', jt(b.spend), a && ch(a.spend, b.spend), false],
+    ['Chat WhatsApp', num(b.chats), a && ch(a.chats, b.chats), true],
+    ['Biaya per chat', rp(b.spend / b.chats), a && ch(a.spend / a.chats, b.spend / b.chats), false],
+    ['Tayangan', num(b.impressions), a && ch(a.impressions, b.impressions), true],
+    ['Biaya per 1.000 tayangan', rp(b.spend / b.impressions * 1000), a && ch(a.spend / a.impressions, b.spend / b.impressions), false]
+  ];
+  const cards = `<div class="kpi">${items.map(([k, v, c, upGood]) => {
+    const good = c == null ? null : (c > 0) === upGood;
+    return `<div class="card"><small>${k}</small><b>${v}</b>${c == null ? '<span class="d mu">bulan pertama</span>' : `<span class="d ${good ? 'gd' : 'pk'}">${pc(c)} vs ${esc(prev.title.toLowerCase())}</span>`}</div>`;
+  }).join('')}</div>`;
+  if (!a) return section('angka', 'Angka utama', 'Sumber: Meta Ads Manager.', cards);
+  const rows = [['Biaya per hari', a.spend / pd, b.spend / bd, rp], ['Chat per hari', a.chats / pd, b.chats / bd, n => num(n, 1)], ['Tayangan', a.impressions, b.impressions, n => num(n / 1000) + ' rb'], ['Biaya per chat', a.spend / a.chats, b.spend / b.chats, rp]];
+  const vs = `<div class="card"><p class="mu" style="margin:0 0 12px;font-size:14px">Dihitung per hari agar adil (${pd} vs ${bd} hari)</p>${rows.map(([t, x, y, f]) => { const mx = Math.max(x, y);
+    return `<div class="vrow"><div class="t"><span>${t}</span><span class="mu">${pc(ch(x, y))}</span></div><div class="vb"><span class="mu">${esc(prev.title.replace('Bulan ke-', 'Bulan '))}</span><div class="tr"><i style="width:${x / mx * 100}%;background:var(--bar)"></i></div><span class="v">${f(x)}</span></div><div class="vb"><span class="mu">${esc(m.title.replace('Bulan ke-', 'Bulan '))}</span><div class="tr"><i style="width:${y / mx * 100}%;background:linear-gradient(90deg,var(--pu),var(--pk))"></i></div><span class="v">${f(y)}</span></div></div>`; }).join('')}</div>`;
+  const why = m.compare_notes ? `<div class="card"><ul class="why">${m.compare_notes.map(n => `<li><b>${esc(n.t)}</b>${esc(n.x)}</li>`).join('')}</ul></div>` : '';
+  return section('angka', `Angka utama dibanding ${prev.title.toLowerCase()}`, `${prev.title}: ${span(prev.period)} (${pd} hari). ${m.title}: ${span(m.period)} (${bd} hari). Sumber: Meta Ads Manager.`, cards + `<div class="g g2" style="margin-top:14px">${vs}${why}</div>`);
+}
+
+function tracking(m) {
+  const t = m.tracking; if (!t) return '';
+  const segs = t.segments.map(s => ({...s, n: diffDays(s.from, s.to)}));
+  const bar = `<div class="card"><div class="tl" role="img" aria-label="Linimasa periode laporan">${segs.map(s => `<div class="${s.hot ? 'hot' : ''}" style="flex:${s.n}">${s.n > 3 ? esc(s.label) : ''}</div>`).join('')}</div><div class="tk">${segs.map(s => `<span style="flex:${s.n}">${s.n > 3 ? day(s.from) : ''}</span>`).join('')}</div></div>`;
+  const cards = `<div class="g g3 seg" style="margin-top:14px">${segs.map(s => `<div class="card${s.hot ? ' hot' : ''}"><h3>${esc(day(s.from))}${s.from !== s.to ? ' – ' + esc(day(s.to)) : ''} · ${s.n} hari</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`;
+  const f = t.funnel;
+  const flow = `<div class="flow"><div class="card"><b>${num(f.meta_chats)}</b><small>chat dari iklan (Meta) di periode terlacak</small></div><div class="card"><b>${f.coverage}%</b><small>chat tercatat admin sejak tracker aktif ${esc(day(t.tracker_start))}</small></div><div class="card"><b>${f.patients}</b><small>pasien membayar · ${rp(f.spend / f.patients)} biaya iklan per pasien</small></div><div class="card hot"><b>${jt(f.revenue)}</b><small>omzet · ROAS ${num(f.revenue / f.spend, 1)}x</small></div></div>`;
+  const c = t.codes, sum = i => c.reduce((a, r) => a + r[i], 0), ro = (o, s) => num(o / s, 1) + 'x';
+  const table = `<div class="card tw"><table class="stack"><thead><tr><th>Iklan</th><th class="r">Biaya iklan</th><th class="r">Chat (Meta)</th><th class="r">Dicatat admin</th><th class="r">Pasien</th><th class="r">Omzet</th><th class="r">ROAS</th></tr></thead><tbody>${c.map(([k, n, s, mc, cc, p, o]) => `<tr class="${p ? 'win' : ''}"><td><span class="code">${esc(k)}</span>${esc(n)}</td><td class="r">${rp(s)}</td><td class="r">${mc}</td><td class="r">${cc}</td><td class="r">${p ? `<b class="gd">${p}</b>` : '–'}</td><td class="r">${o ? rp(o) : '–'}</td><td class="r">${o ? ro(o, s) : '–'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total ${esc(day(t.window.from))} – ${esc(day(t.window.to))}</td><td class="r">${rp(sum(2))}</td><td class="r">${sum(3)}</td><td class="r">${sum(4)}</td><td class="r">${sum(5)}</td><td class="r">${rp(sum(6))}</td><td class="r">${ro(sum(6), sum(2))}</td></tr></tfoot></table><p class="fn">Kode iklan ikut terkirim di pesan WhatsApp pertama calon pasien. Garis hijau = sudah ada pasien yang membayar.</p></div>`;
+  const note = `<div class="card note"><small class="mu">Cara membaca angka ini</small><b class="big">ROAS ${num(f.revenue / f.spend, 1)}x minimal</b><p>${esc(t.note)}</p></div>`;
+  return section('cakupan', 'Sejak kapan closing bisa dihitung', 'Biaya dan chat dari Meta tersedia untuk seluruh periode. Closing dan omzet hanya bisa dihitung sejak tercatat di ZA Tracker.', bar + cards)
+       + section('pasien', 'Pasien dan omzet dari iklan', `Hasil ${span({start: t.window.from, end: t.window.to})}, lalu rinciannya per kode iklan.`, flow + `<div class="cx">${table}${note}</div>`);
+}
+
+function insights(m) {
+  if (!m.insights) return '';
+  return section('insight', 'Insight utama', '', `<div class="g g2 ins">${m.insights.map((x, i) => `<div class="card"><div class="n">${i + 1}</div><div><h3>${esc(x.t)}</h3><p>${esc(x.x)}</p></div></div>`).join('')}</div>`);
+}
+
+function trend(m) {
+  if (!m.daily) return '';
+  const d = m.daily, mx = Math.max(...d.map(x => x.chats)), hotFrom = (m.phases || []).find(p => p.hot)?.from ?? 1e9;
+  const bars = `<div class="days" role="img" aria-label="Grafik chat WhatsApp per hari">${d.map((x, i) => `<i class="${i >= hotFrom ? 'hot' : ''}" style="height:${x.chats / mx * 100}%" title="${esc(day(x.date))}: ${x.chats} chat · ${rp(x.spend)}"></i>`).join('')}</div>`;
+  const ticks = [0, Math.round(d.length / 3), Math.round(d.length * 2 / 3), d.length - 1].map(i => `<span>${esc(day(d[i].date))}</span>`).join('');
+  const ph = m.phases ? `<div class="ph">${m.phases.map(p => { const x = d.slice(p.from, p.to + 1); return `<div class="${p.hot ? 'hot' : ''}"><small>${esc(p.label)}</small><b>${num(x.reduce((a, y) => a + y.chats, 0) / x.length, 1)} chat/hari</b><small>${esc(p.note)}</small></div>`; }).join('')}</div>` : '';
+  return section('tren', 'Tren chat harian', 'Jumlah chat WhatsApp baru per hari dari iklan Meta. Arahkan kursor ke batang untuk melihat angkanya.', `<div class="card">${bars}<div class="ax">${ticks}</div>${ph}</div>`);
+}
+
+function campaigns(m) {
+  const tot = m.meta.spend, tc = m.meta.chats;
+  return section('kampanye', 'Kinerja per kampanye', '', `<div class="g g2">${m.campaigns.map(c => `<div class="card cc"><h3>${esc(c.name)} <span class="chip ${chipFor(c.status)}">${esc(c.status)}</span></h3>${c.role ? `<p class="role">${esc(c.role)}</p>` : ''}<div class="cg"><div><small>Biaya</small><b>${jt(c.spend)}</b></div><div><small>Chat</small><b>${num(c.chats)}</b></div><div><small>Biaya/chat</small><b class="${c.spend / c.chats <= tot / tc ? 'gd' : 'pk'}">${c.chats ? rp(c.spend / c.chats) : '–'}</b></div>${c.budget ? `<div><small>Anggaran harian</small><b>${rp(c.budget)}</b></div>` : ''}</div><div class="bt"><i style="width:${c.spend / tot * 100}%"></i></div><small class="mu">${num(c.spend / tot * 100)}% dari total biaya · ${num(c.chats / tc * 100)}% dari total chat</small></div>`).join('')}</div>`);
+}
+
+function topAds(m) {
+  const avg = m.meta.spend / m.meta.chats, top = [...m.ads].sort((a, b) => b.chats - a.chats).slice(0, 8), mx = top[0].chats;
+  return section('top', 'Iklan dengan chat terbanyak', 'Delapan iklan teratas. Angka kecil = biaya per chat.', `<div class="card">${top.map(a => { const c = a.spend / a.chats, g = c <= avg;
+    return `<div class="br"><div class="bn">${esc(a.name)}</div><div class="tr"><i style="width:${a.chats / mx * 100}%;background:linear-gradient(90deg,var(--pu),${g ? 'var(--gd)' : 'var(--pk)'})"></i></div><div class="bv"><b>${a.chats}</b><small>${rp(c)}</small></div></div>`; }).join('')}<div class="lg"><span style="background:var(--gd)"></span>Lebih murah dari rata-rata (${rp(avg)})<span style="background:var(--pk)"></span>Lebih mahal</div></div>`);
+}
+
+function followups(m) {
+  if (!m.followups) return '';
+  return section('tindak', 'Tindak lanjut rekomendasi bulan lalu', 'Apa yang sudah dijalankan dari rekomendasi laporan sebelumnya, dan hasilnya.', `<div class="g g2 fu">${m.followups.map(f => `<div class="card"><h3>${esc(f.t)}</h3><span class="chip c-${esc(f.k)}">${esc(f.s)}</span><p>${esc(f.x)}</p></div>`).join('')}</div>`);
+}
+
+function adsTable(m) {
+  const statuses = [...new Set(m.ads.map(a => a.status))];
+  const camps = [...new Set(m.ads.map(a => a.campaign).filter(Boolean))];
+  const tabs = [['all', `Semua (${m.ads.length})`], ...statuses.map(s => ['s:' + s, `${s} (${m.ads.filter(a => a.status === s).length})`]), ...(camps.length > 1 ? camps.map(c => ['c:' + c, `${c} (${m.ads.filter(a => a.campaign === c).length})`]) : [])];
+  const hasCamp = camps.length > 0, hasClicks = m.ads.some(a => a.link_clicks != null), hasRun = m.ads.some(a => a.first);
+  return section('iklan', 'Detail semua iklan', `Seluruh iklan yang berbelanja, diurutkan dari biaya terbesar. Hijau = biaya per chat lebih murah dari rata-rata (${rp(m.meta.spend / m.meta.chats)}).`,
+    `<div class="tools"><div class="tabs" id="tabs">${tabs.map(([k, l], i) => `<button type="button" data-f="${esc(k)}" class="${i ? '' : 'on'}">${esc(l)}</button>`).join('')}</div><input class="search" id="q" type="search" placeholder="Cari nama iklan" aria-label="Cari nama iklan"></div>
+     <div class="card big-t"><table id="tb"><thead><tr><th>#</th><th>Iklan</th>${hasCamp ? '<th>Kampanye</th>' : ''}<th>Status</th><th>Biaya</th><th>Porsi</th><th>Chat</th><th>Biaya/chat</th><th>vs rata-rata</th><th>Tayangan</th>${hasClicks ? '<th>Klik link</th>' : '<th>Jangkauan</th>'}${hasRun ? '<th>Tayang</th>' : ''}</tr></thead><tbody></tbody><tfoot></tfoot></table></div>`);
+}
+
+function fillAds(m) {
+  const ads = [...m.ads].sort((a, b) => b.spend - a.spend), tot = ads.reduce((a, r) => a + r.spend, 0), mx = ads[0].spend, avg = m.meta.spend / m.meta.chats;
+  const hasCamp = ads.some(a => a.campaign), hasClicks = ads.some(a => a.link_clicks != null), hasRun = ads.some(a => a.first);
+  const tb = $('#tb tbody');
+  tb.innerHTML = ads.map((a, i) => { const c = a.chats ? a.spend / a.chats : 0, dv = a.chats ? ch(avg, c) : null;
+    return `<tr data-s="${esc(a.status)}" data-c="${esc(a.campaign || '')}" data-n="${esc(a.name.toLowerCase())}"><td class="mu">${i + 1}</td><td class="nm">${esc(a.name)}</td>${hasCamp ? `<td>${esc(a.campaign)}</td>` : ''}<td><span class="chip ${chipFor(a.status)}">${esc(a.status)}</span></td><td>${rp(a.spend)}<div class="sb"><i style="width:${a.spend / mx * 100}%"></i></div></td><td class="mu">${num(a.spend / tot * 100, 1)}%</td><td><b>${a.chats}</b></td><td class="${a.chats ? (c <= avg ? 'gd' : 'pk') : 'mu'}">${a.chats ? rp(c) : '–'}</td><td>${a.chats ? `<span class="chip ${dv <= 0 ? 'c-ok' : 'c-bad'}">${pc(dv)}</span>` : '<span class="chip c-warn">Tanpa chat</span>'}</td><td>${num(a.impressions)}</td><td>${num(hasClicks ? a.link_clicks : a.reach)}</td>${hasRun ? `<td class="mu">${esc(day(a.first))} – ${esc(day(a.last))}</td>` : ''}</tr>`; }).join('');
+  $('#tb tfoot').innerHTML = `<tr><td></td><td>Total</td>${hasCamp ? '<td></td>' : ''}<td></td><td>${rp(tot)}</td><td>100%</td><td>${ads.reduce((a, r) => a + r.chats, 0)}</td><td>${rp(tot / ads.reduce((a, r) => a + r.chats, 0))}</td><td></td><td>${num(ads.reduce((a, r) => a + r.impressions, 0))}</td><td>${num(ads.reduce((a, r) => a + (hasClicks ? r.link_clicks : r.reach), 0))}</td>${hasRun ? '<td></td>' : ''}</tr>`;
+  let f = 'all';
+  const apply = () => { const q = $('#q').value.trim().toLowerCase();
+    tb.querySelectorAll('tr').forEach(r => { const okF = f === 'all' || (f.startsWith('s:') ? r.dataset.s === f.slice(2) : r.dataset.c === f.slice(2)); r.style.display = okF && (!q || r.dataset.n.includes(q)) ? '' : 'none'; }); };
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f = b.dataset.f; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); apply(); });
+  $('#q').addEventListener('input', apply);
+}
+
+function topup(m) {
+  const t = m.topup; if (!t) return '';
+  const parts = [['Belanja iklan', t.spend, 'var(--pu)'], ['Estimasi PPN 11%', t.tax, 'var(--pk)'], ['Estimasi sisa saldo', t.balance, 'var(--gd)']];
+  return section('topup', 'Rekonsiliasi top up', `Ke mana saja dana top up ${rp(t.amount)}.`, `<div class="card"><div class="rb">${parts.map(([, v, c]) => `<i style="width:${v / t.amount * 100}%;background:${c}"></i>`).join('')}</div><div class="rl"><div><small>Top up</small><b>${rp(t.amount)}</b></div>${parts.map(([l, v, c]) => `<div><small><span style="background:${c}"></span>${l}</small><b>${rp(v)}</b><small>${num(v / t.amount * 100, 1)}%</small></div>`).join('')}</div><ul class="fn">${t.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`);
+}
+
+function recs(m) {
+  let h = section('rekomendasi', 'Rekomendasi bulan berikutnya', '', `<ol class="rec">${m.recommendations.map(r => `<li>${esc(r)}</li>`).join('')}</ol>`);
+  if (m.watch) h += section('awasi', 'Yang kami awasi', '', `<div class="g g3 watch">${m.watch.map(w => `<div class="card"><h3>${esc(w.t)}</h3><p>${esc(w.x)}</p></div>`).join('')}</div>`);
+  return h;
+}
+
+const NAV = [['ringkasan', 'Ringkasan'], ['angka', 'Angka utama'], ['cakupan', 'Pelacakan'], ['pasien', 'Pasien & omzet'], ['insight', 'Insight'], ['tren', 'Tren'], ['kampanye', 'Kampanye'], ['top', 'Iklan teratas'], ['tindak', 'Tindak lanjut'], ['iklan', 'Semua iklan'], ['topup', 'Top up'], ['rekomendasi', 'Rekomendasi']];
+
+async function show(id) {
+  const i = list.findIndex(x => x.id === id), cur = i < 0 ? 0 : i;
+  const meta = list[cur];
+  $('#month').value = meta.id;
+  try {
+    const [m, prev] = await Promise.all([load(meta.id), list[cur + 1] ? load(list[cur + 1].id).catch(() => null) : null]);
+    $('#app').innerHTML = hero(m) + owner(m) + kpis(m, prev) + tracking(m) + insights(m) + trend(m) + campaigns(m) + topAds(m) + followups(m) + adsTable(m) + topup(m) + recs(m);
+    fillAds(m);
+    $('#notes').textContent = m.notes || '';
+    $('#sec').innerHTML = NAV.filter(([k]) => document.getElementById(k)).map(([k, l]) => `<a href="#${k}" data-sec="${k}">${l}</a>`).join('');
+    document.title = `${m.title} · Laporan Meta Ads – ${list.client || 'Za Wellness Clinic'}`;
+  } catch (e) {
+    $('#app').innerHTML = `<p class="loading">Laporan ${esc(meta.label)} belum bisa dimuat.</p>`;
+  }
+}
+
+$('#sec').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.sec)?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); });
+$('#month').addEventListener('change', e => { history.replaceState(null, '', '#' + e.target.value); show(e.target.value); scrollTo(0, 0); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (list.some(x => x.id === h)) show(h); });
+
+fetch('data/months.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
+  list = d.months; list.client = d.client;
+  $('#client').textContent = d.client;
+  $('#month').innerHTML = list.map(x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');
+  const h = location.hash.slice(1);
+  show(list.some(x => x.id === h) ? h : list[0].id);
+}).catch(() => { $('#app').innerHTML = '<p class="loading">Daftar laporan belum bisa dimuat.</p>'; });
+
+const label = () => { for (const c of document.querySelectorAll('.stack td:not([data-l])')) { let i = 0, p = c; while (p = p.previousElementSibling) i += p.colSpan; c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || ''; } };
+new MutationObserver(label).observe(document.body, {childList: true, subtree: true});
+}

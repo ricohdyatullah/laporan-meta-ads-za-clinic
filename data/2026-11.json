@@ -1,0 +1,483 @@
+{
+ "id": "2026-11",
+ "no": 1,
+ "title": "Bulan ke-1",
+ "period": {
+  "start": "2026-10-21",
+  "end": "2026-11-19",
+  "days": 30
+ },
+ "objective": "Percakapan pesan dimulai",
+ "headline": "489 chat WhatsApp dari iklan, dan TOFU menjadi kampanye paling efisien",
+ "lead": "Bulan pertama pengelolaan: belanja Rp13,58 juta menghasilkan 489 percakapan WhatsApp dengan biaya rata-rata Rp27.769 per chat. Data closing belum dilacak, jadi hasil diukur sampai chat.",
+ "owner": [
+  {
+   "q": "Berapa biaya iklan bulan ini?",
+   "a": "Rp13,58 jt",
+   "p": "Rata-rata Rp452.636 per hari selama 30 hari."
+  },
+  {
+   "q": "Berapa chat yang masuk?",
+   "a": "489 chat",
+   "p": "Biaya rata-rata Rp27.769 per chat. TOFU paling murah, Rp24.665 per chat.",
+   "hot": true
+  },
+  {
+   "q": "Apa yang dilakukan bulan depan?",
+   "a": "Fokus ke TOFU",
+   "p": "Anggaran dipusatkan ke kampanye TOFU dan iklan yang paling murah per chat."
+  }
+ ],
+ "meta": {
+  "spend": 13579074,
+  "chats": 489,
+  "impressions": 410123
+ },
+ "campaigns": [
+  {
+   "name": "ZA WELLNESS SLIMMING",
+   "status": "Nonaktif",
+   "spend": 5440409,
+   "chats": 203,
+   "budget": 382500
+  },
+  {
+   "name": "PHASE 1",
+   "status": "Nonaktif",
+   "spend": 2799163,
+   "chats": 99,
+   "budget": 150000
+  },
+  {
+   "name": "TOFU",
+   "status": "Aktif",
+   "spend": 2740807,
+   "chats": 111,
+   "budget": 380000
+  },
+  {
+   "name": "ZA WELLNESS WAJAH",
+   "status": "Nonaktif",
+   "spend": 2183804,
+   "chats": 66,
+   "budget": 195000
+  },
+  {
+   "name": "STORY",
+   "status": "Nonaktif",
+   "spend": 417914,
+   "chats": 10,
+   "budget": 90000
+  }
+ ],
+ "insights": [
+  {
+   "t": "Performa keseluruhan",
+   "x": "Belanja Rp13,58 jt menghasilkan 489 percakapan dengan biaya rata-rata Rp27.769. Kampanye TOFU paling efisien (Rp24.665 per hasil) dan kini menjadi satu-satunya kampanye yang aktif."
+  },
+  {
+   "t": "Bintang iklan aktif: Tarik Benang",
+   "x": "60 percakapan dengan biaya Rp19.343, 30% lebih murah dari rata-rata, dan masih tayang di kampanye TOFU."
+  },
+  {
+   "t": "Iklan terbaik ditolak, dilanjutkan di TOFU",
+   "x": "Bundle Anti Lapar (75 hasil) dan Suntik Anti Lapar & Slimming (38 hasil) ditolak Meta, padahal menyumbang 23% seluruh hasil. Strateginya dialihkan ke TOFU dengan materi baru."
+  },
+  {
+   "t": "3 in 1 Magic Reguler dihentikan",
+   "x": "Belanja terbesar (Rp2,14 jt) dengan biaya Rp34.555 per hasil, 24% di atas rata-rata. Anggarannya dialihkan ke TOFU yang 29% lebih murah per hasil."
+  }
+ ],
+ "topup": {
+  "amount": 16000000,
+  "spend": 13579074,
+  "tax": 1493698,
+  "balance": 927228,
+  "notes": [
+   "PPN 11% untuk layanan digital luar negeri seperti Meta Ads umumnya ditagih di luar angka belanja di Ads Manager.",
+   "Sisa saldo sekitar Rp927.228, setara 2 hari belanja.",
+   "Ada selisih kecil sekitar Rp37.639 yang tidak muncul di rincian per iklan. Angka pasti dicek di Meta Business Suite > Penagihan > Transaksi."
+  ]
+ },
+ "ads": [
+  {
+   "name": "3 IN 1 MAGIC REGULER",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 2142431,
+   "chats": 62,
+   "impressions": 75764,
+   "reach": 37335,
+   "quality": "Rata-rata"
+  },
+  {
+   "name": "BUNDLE ANTI LAPAR",
+   "campaign": "",
+   "status": "Ditolak",
+   "spend": 1679393,
+   "chats": 75,
+   "impressions": 74169,
+   "reach": 33239,
+   "quality": "Rata-rata"
+  },
+  {
+   "name": "PROGRAM SLIMMING",
+   "campaign": "",
+   "status": "Tidak tayang",
+   "spend": 1573216,
+   "chats": 59,
+   "impressions": 33631,
+   "reach": 10797,
+   "quality": ""
+  },
+  {
+   "name": "NAD+ Exosome Skinbooster",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 1341851,
+   "chats": 49,
+   "impressions": 28372,
+   "reach": 10726,
+   "quality": "Rata-rata"
+  },
+  {
+   "name": "TARIK BENANG",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 1160586,
+   "chats": 60,
+   "impressions": 40279,
+   "reach": 18130,
+   "quality": "Rata-rata"
+  },
+  {
+   "name": "BOTOX",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 1057343,
+   "chats": 36,
+   "impressions": 23876,
+   "reach": 7607,
+   "quality": ""
+  },
+  {
+   "name": "SUNTIK ANTI LAPAR & SLIMMING",
+   "campaign": "",
+   "status": "Ditolak",
+   "spend": 785961,
+   "chats": 38,
+   "impressions": 26524,
+   "reach": 12661,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "Sesak Napas Pakai Baju, Perut Penuh Gas",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 454932,
+   "chats": 11,
+   "impressions": 16507,
+   "reach": 10307,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "INJEKSI FAT",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 431931,
+   "chats": 14,
+   "impressions": 12694,
+   "reach": 7734,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "3 IN 1 MAGIC SLIM PRO",
+   "campaign": "",
+   "status": "Tidak tayang",
+   "spend": 376326,
+   "chats": 14,
+   "impressions": 8388,
+   "reach": 4416,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "HIFU VAGINA",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 263781,
+   "chats": 13,
+   "impressions": 7237,
+   "reach": 4014,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "SLIMMING LUAR KOTA",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 229000,
+   "chats": 5,
+   "impressions": 7833,
+   "reach": 4480,
+   "quality": "Rata-rata"
+  },
+  {
+   "name": "promo Slimming",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 203783,
+   "chats": 5,
+   "impressions": 6137,
+   "reach": 2565,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "HIFU non-bedah",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 191038,
+   "chats": 4,
+   "impressions": 6755,
+   "reach": 3546,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "INJEKSI COLAGEN TIPE 1",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 174993,
+   "chats": 5,
+   "impressions": 4384,
+   "reach": 2537,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "SLIMMING LUAR KOTA 2",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 165950,
+   "chats": 5,
+   "impressions": 3375,
+   "reach": 2276,
+   "quality": ""
+  },
+  {
+   "name": "Rejuran Healer",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 162840,
+   "chats": 2,
+   "impressions": 5805,
+   "reach": 3781,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "DIET TANPA MENYIKSA",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 141017,
+   "chats": 3,
+   "impressions": 2510,
+   "reach": 1098,
+   "quality": ""
+  },
+  {
+   "name": "RETINAL PRO-3",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 138057,
+   "chats": 2,
+   "impressions": 4034,
+   "reach": 1501,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "Profhilo: Skin Quality Redefined",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 93246,
+   "chats": 2,
+   "impressions": 2052,
+   "reach": 1134,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "Retinal Pro-3 reels",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 81779,
+   "chats": 2,
+   "impressions": 1653,
+   "reach": 1058,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "flash sale botox pro",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 79991,
+   "chats": 3,
+   "impressions": 2696,
+   "reach": 1516,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "NANO FAT BURNING",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 76770,
+   "chats": 2,
+   "impressions": 1574,
+   "reach": 937,
+   "quality": ""
+  },
+  {
+   "name": "promo HIFU, Pico Laser, RF Needle",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 76288,
+   "chats": 2,
+   "impressions": 2292,
+   "reach": 1299,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "HIFU MPT HYPERLIFT",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 71502,
+   "chats": 3,
+   "impressions": 1580,
+   "reach": 854,
+   "quality": ""
+  },
+  {
+   "name": "SLIMMING LUAR KOTA 3",
+   "campaign": "",
+   "status": "Tidak tayang",
+   "spend": 68176,
+   "chats": 1,
+   "impressions": 1993,
+   "reach": 1487,
+   "quality": ""
+  },
+  {
+   "name": "BOTOX TOFU",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 53860,
+   "chats": 5,
+   "impressions": 1063,
+   "reach": 559,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "FACE & BODY SCULPT",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 53600,
+   "chats": 1,
+   "impressions": 1086,
+   "reach": 649,
+   "quality": "Di bawah rata-rata"
+  },
+  {
+   "name": "KOREAN LOOK",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 46988,
+   "chats": 2,
+   "impressions": 1025,
+   "reach": 542,
+   "quality": ""
+  },
+  {
+   "name": "HIFU MPT",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 46499,
+   "chats": 1,
+   "impressions": 690,
+   "reach": 365,
+   "quality": ""
+  },
+  {
+   "name": "infus whitening",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 25437,
+   "chats": 0,
+   "impressions": 1054,
+   "reach": 628,
+   "quality": "Di atas rata-rata"
+  },
+  {
+   "name": "HOLISTIK SLIM",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 24367,
+   "chats": 0,
+   "impressions": 644,
+   "reach": 390,
+   "quality": ""
+  },
+  {
+   "name": "CALMEDI RETINAL PRO-3 SERUM  Hook 2",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 22009,
+   "chats": 1,
+   "impressions": 896,
+   "reach": 685,
+   "quality": ""
+  },
+  {
+   "name": "promo Injeksi Fat Burning",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 16280,
+   "chats": 0,
+   "impressions": 710,
+   "reach": 425,
+   "quality": ""
+  },
+  {
+   "name": "promo Skinbooster",
+   "campaign": "",
+   "status": "Nonaktif",
+   "spend": 16135,
+   "chats": 0,
+   "impressions": 469,
+   "reach": 260,
+   "quality": ""
+  },
+  {
+   "name": "CALMEDI RETINAL PRO-3 SERUM",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 7244,
+   "chats": 1,
+   "impressions": 231,
+   "reach": 169,
+   "quality": ""
+  },
+  {
+   "name": "INJEKSI ANTI LAPAR",
+   "campaign": "",
+   "status": "Aktif",
+   "spend": 6835,
+   "chats": 0,
+   "impressions": 141,
+   "reach": 121,
+   "quality": ""
+  }
+ ],
+ "recommendations": [
+  "Fokuskan anggaran ke kampanye TOFU (anggaran Rp380.000/hari) dan perbaiki kesalahan iklan yang muncul.",
+  "Pantau kelanjutan konsep Anti Lapar di TOFU dan ajukan ulang materi lama dengan klaim yang sesuai kebijakan Meta.",
+  "Naikkan anggaran Tarik Benang bertahap, sekitar 20% per beberapa hari.",
+  "Uji Botox Tofu lebih lanjut (Rp10.772 per hasil, baru 5 hasil).",
+  "Hentikan kreatif boros seperti Rejuran Healer, Retinal Pro-3, dan Slimming Luar Kota 3.",
+  "Evaluasi 3 in 1 Magic Reguler: perbarui kreatif atau audiens."
+ ],
+ "notes": "Total belanja dan hasil mengikuti angka tingkat kampanye di Ads Manager. Tabel iklan dari file ekspor (Rp13.541.435, 488 hasil). Hasil = percakapan pesan dimulai (atribusi 7 hari klik atau 1 hari tayangan). Data closing belum tersedia, sehingga ROAS belum bisa dihitung."
+}
