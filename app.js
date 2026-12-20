@@ -17,7 +17,18 @@ const stCls = s => /aktif/i.test(s) && !/non/i.test(s) ? 'ok' : /tolak/i.test(s)
 const st = (s, k) => `<span class="st ${k || stCls(s)}">${esc(s)}</span>`;
 const smooth = () => matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
 
-let list = [], cache = {}, spy = null;
+let list = [], cache = {}, seen = null, tops = [];
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window;
+if (motion) document.documentElement.classList.add('anim');
+const NUM = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/;
+function countUp(el, dur = 1100) {
+  const t = el.textContent, m = t.match(NUM); if (!m) return;
+  const s = m[0], d = (s.split(',')[1] || '').length, v = parseFloat(s.replace(/\./g, '').replace(',', '.')); if (!v) return;
+  const pre = t.slice(0, m.index), post = t.slice(m.index + s.length), f = x => x.toLocaleString('id-ID', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const t0 = performance.now();
+  const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = p < 1 ? pre + f(v * e) + post : t; if (p < 1) requestAnimationFrame(step); };
+  el.textContent = pre + f(0) + post; requestAnimationFrame(step);
+}
 const load = async id => cache[id] ??= fetch(`data/${id}.json`, {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(id); return r.json(); });
 
 const section = (id, title, sub, body) =>
@@ -54,7 +65,7 @@ function hero(m, prev) {
       fig('Kampanye aktif', `${act} dari ${m.campaigns.length}`, '<span class="dl">di akhir periode</span>', 'kampanye')
     ];
   }
-  return `<header class="hero"><p class="per"><b>${esc(m.title)}</b><span>${esc(span(m.period))}, ${m.period.days} hari</span></p>
+  return `<header class="hero" data-anim><p class="per"><b>${esc(m.title)}</b><span>${esc(span(m.period))}, ${m.period.days} hari</span></p>
     <div class="hg${f ? '' : ' solo'}"><div><h1>${esc(m.headline)}</h1><p class="lead">${esc(m.lead)}</p></div>${money}</div>
     <div class="figs">${figs.join('')}</div></header>`;
 }
@@ -68,12 +79,12 @@ function owner(m) {
 function tracking(m) {
   const t = m.tracking; if (!t) return '';
   const segs = t.segments.map(s => ({...s, n: diffDays(s.from, s.to)}));
-  const line = `<div class="tl" role="img" aria-label="Linimasa ${segs.length} bagian periode laporan"><div class="tlbar">${segs.map(s => `<i class="${s.hot ? 'hot' : ''}" style="flex:${s.n}"></i>`).join('')}</div>
+  const line = `<div class="tl" data-anim role="img" aria-label="Linimasa ${segs.length} bagian periode laporan"><div class="tlbar">${segs.map((s, i) => `<i data-i="${i}" class="${s.hot ? 'hot' : ''}" style="flex:${s.n}"></i>`).join('')}</div>
     <div class="tlt">${segs.map(s => `<span style="flex:${s.n}">${s.n > 3 ? esc(day(s.from)) : ''}</span>`).join('')}<span class="end">${esc(day(segs.at(-1).to))}</span></div></div>`;
-  const parts = `<div class="segs">${segs.map(s => `<div class="${s.hot ? 'hot' : ''}"><h3>${esc(s.label)}</h3><span class="d">${esc(day(s.from))}${s.from !== s.to ? ' – ' + esc(day(s.to)) : ''}, ${s.n} hari</span><p>${esc(s.text)}</p></div>`).join('')}</div>`;
+  const parts = `<div class="segs">${segs.map((s, i) => `<div data-i="${i}" class="${s.hot ? 'hot' : ''}"><h3>${esc(s.label)}</h3><span class="d">${esc(day(s.from))}${s.from !== s.to ? ' – ' + esc(day(s.to)) : ''}, ${s.n} hari</span><p>${esc(s.text)}</p></div>`).join('')}</div>`;
 
   const f = t.funnel, win = shortSpan(t.window.from, t.window.to);
-  const steps = `<ol class="steps" aria-label="Dari chat sampai omzet">
+  const steps = `<ol class="steps" data-anim aria-label="Dari chat sampai omzet">
     <li><span class="lb">Chat dari iklan</span><b>${num(f.meta_chats)}</b><span class="dl">menurut Meta, ${esc(win)}</span></li>
     <li><span class="lb">Dicatat admin</span><b>${f.coverage}%</b><span class="dl">chat yang masuk ZA Tracker sejak ${esc(day(t.tracker_start))}</span></li>
     <li><span class="lb">Pasien membayar</span><b>${f.patients}</b><span class="dl">${rp(f.spend / f.patients)} biaya iklan per pasien</span></li>
@@ -118,37 +129,48 @@ function trend(m) {
   const tabs = [['chats', 'Chat'], ['spend', 'Biaya iklan'], ['cpc', 'Biaya per chat']];
   return section('tren', 'Tren harian', 'Pilih angka yang ingin dilihat, lalu arahkan kursor atau sentuh grafik untuk melihat angka per hari.',
     `<div><div class="tools"><div class="seg" id="tmetric" role="group" aria-label="Pilih angka grafik">${tabs.map(([k, l], i) => `<button type="button" data-m="${k}" aria-pressed="${!i}" class="${i ? '' : 'on'}">${l}</button>`).join('')}</div><span class="mu" id="tavg"></span></div>
-     <div class="plot" id="plot"><svg id="tsvg" role="img" aria-label="Grafik tren harian"></svg><div class="tip" id="tip" hidden></div></div></div>${ph}`);
+     <div class="plot" id="plot" data-anim><svg id="tsvg" role="img" tabindex="0" aria-label="Grafik tren harian. Gunakan tombol panah kiri dan kanan untuk melihat angka per hari."></svg><div class="tip" id="tip" hidden></div></div></div>${ph}`);
 }
 
 function drawTrend(m) {
   const svg = $('#tsvg'); if (!svg || !m.daily) return;
-  const d = m.daily, tip = $('#tip'), plot = $('#plot'), hot = i => (m.phases || []).some(q => q.hot && i >= q.from && i <= q.to);
-  let metric = 'chats';
+  const d = m.daily, tip = $('#tip'), plot = $('#plot'), n = d.length, hot = i => (m.phases || []).some(q => q.hot && i >= q.from && i <= q.to);
+  let metric = 'chats', cur = -1, geo = null;
   const val = x => metric === 'chats' ? x.chats : metric === 'spend' ? x.spend : (x.chats ? x.spend / x.chats : null);
   const fmt = v => v == null ? '–' : metric === 'chats' ? num(v, 1) + ' chat' : rp(v);
   const short = v => metric === 'chats' ? num(v) : (v >= 1e6 ? num(v / 1e6, 1) + ' jt' : num(v / 1e3) + ' rb');
-  const draw = () => {
+  const draw = (play = false) => {
     const W = plot.clientWidth, H = Math.max(220, Math.min(300, W * 0.3)), L = 44, R = 4, T = 10, B = 28;
     if (!W) return;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
-    const vs = d.map(val), ok = vs.filter(v => v != null), top = Math.max(...ok), mx = top * 1.1, n = d.length, bw = (W - L - R) / n;
+    const vs = d.map(val), ok = vs.filter(v => v != null), top = Math.max(...ok), mx = top * 1.1, bw = (W - L - R) / n;
     const y = v => T + (H - T - B) * (1 - v / mx), x = i => L + i * bw;
+    geo = {x, bw, W};
     const avg = ok.reduce((a, b) => a + b, 0) / ok.length;
     const grid = [0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(top * f)}" y2="${y(top * f)}" class="${f ? 'gl' : 'base'}"/><text x="${L - 8}" y="${y(top * f) + 4}" class="yl">${short(top * f)}</text>`).join('');
-    const bars = d.map((p, i) => vs[i] == null ? '' : `<rect x="${x(i) + bw * .2}" y="${y(vs[i])}" width="${bw * .6}" height="${H - B - y(vs[i])}" class="bar${hot(i) ? ' hot' : ''}"/>`).join('');
+    const bars = d.map((p, i) => vs[i] == null ? '' : `<rect data-i="${i}" style="--d:${i * 16}ms" x="${x(i) + bw * .2}" y="${y(vs[i])}" width="${bw * .6}" height="${H - B - y(vs[i])}" class="bar${hot(i) ? ' hot' : ''}"/>`).join('');
     const ticks = [0, Math.round(n / 3), Math.round(n * 2 / 3), n - 1].map(i => `<text x="${x(i) + bw / 2}" y="${H - 8}" class="xl">${esc(day(d[i].date))}</text>`).join('');
-    svg.innerHTML = grid + bars + `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" class="avg"/>` + ticks + `<rect id="hov" class="hov" width="${bw}" y="${T}" height="${H - T - B}" visibility="hidden"/>`;
+    svg.innerHTML = `<rect id="hov" class="hov" width="${bw}" y="${T}" height="${H - T - B}" visibility="hidden"/>` + grid + bars + `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" class="avg"/>` + ticks;
     $('#tavg').textContent = metric === 'cpc' ? `Garis putus-putus: rata-rata harian ${rp(avg)} per chat` : `Garis putus-putus: rata-rata ${fmt(avg)} per hari`;
-    const at = e => { const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - L) / bw)));
-      const p = d[i], h = $('#hov'); h.setAttribute('x', x(i)); h.setAttribute('visibility', 'visible');
-      tip.hidden = false; tip.innerHTML = `<b>${esc(day(p.date, {weekday: 'long', day: 'numeric', month: 'short'}))}</b><span>${num(p.chats)} chat</span><span>${rp(p.spend)} biaya iklan</span><span>${p.chats ? rp(p.spend / p.chats) : '–'} per chat</span>`;
-      const tx = x(i) + bw + 10 + tip.offsetWidth > W ? x(i) - tip.offsetWidth - 10 : x(i) + bw + 10; tip.style.left = Math.max(0, tx) + 'px'; tip.style.top = '6px'; };
-    svg.onpointermove = at; svg.onpointerdown = at;
-    svg.onpointerleave = () => { tip.hidden = true; $('#hov')?.setAttribute('visibility', 'hidden'); };
+    if (play && motion) { svg.classList.remove('play'); void svg.getBBox?.(); svg.classList.add('play'); clearTimeout(draw.t); draw.t = setTimeout(() => svg.classList.remove('play'), 1400); }
+    if (cur >= 0) pick(cur);
   };
-  $('#tmetric').onclick = e => { const b = e.target.closest('button'); if (!b) return; metric = b.dataset.m; $('#tmetric').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(); };
-  new ResizeObserver(draw).observe(plot);
+  const pick = i => {
+    if (!geo) return; cur = i;
+    const p = d[i], h = $('#hov'); h.setAttribute('x', geo.x(i)); h.setAttribute('visibility', 'visible');
+    svg.querySelectorAll('.bar.hl').forEach(b => b.classList.remove('hl')); svg.querySelector(`.bar[data-i="${i}"]`)?.classList.add('hl');
+    tip.hidden = false; tip.innerHTML = `<b>${esc(day(p.date, {weekday: 'long', day: 'numeric', month: 'short'}))}</b><span>${num(p.chats)} chat</span><span>${rp(p.spend)} biaya iklan</span><span>${p.chats ? rp(p.spend / p.chats) : '–'} per chat</span>`;
+    const x0 = geo.x(i), tx = x0 + geo.bw + 10 + tip.offsetWidth > geo.W ? x0 - tip.offsetWidth - 10 : x0 + geo.bw + 10;
+    tip.style.transform = `translate(${Math.max(0, tx)}px,6px)`;
+  };
+  const clear = () => { cur = -1; tip.hidden = true; $('#hov')?.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.bar.hl').forEach(b => b.classList.remove('hl')); };
+  const at = e => { const r = svg.getBoundingClientRect(); pick(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left - 44) / geo.bw)))); };
+  svg.onpointermove = at; svg.onpointerdown = at; svg.onpointerleave = e => { if (e.pointerType === 'mouse') clear(); };
+  svg.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); pick(cur < 0 ? (e.key === 'ArrowRight' ? 0 : n - 1) : Math.max(0, Math.min(n - 1, cur + (e.key === 'ArrowRight' ? 1 : -1)))); } else if (e.key === 'Escape') clear(); };
+  svg.onblur = clear;
+  $('#tmetric').onclick = e => { const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return; metric = b.dataset.m; $('#tmetric').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); draw(true); };
+  plot.addEventListener('reveal', () => draw(true));
+  let rw = 0; new ResizeObserver(() => { if (plot.clientWidth !== rw) { rw = plot.clientWidth; draw(); } }).observe(plot);
 }
 
 /* ---------- kampanye dan iklan ---------- */
@@ -162,7 +184,7 @@ function campaigns(m) {
 function topAds(m) {
   return section('top', 'Iklan teratas', 'Delapan iklan teratas. Urutan termurah hanya menghitung iklan dengan minimal 5 chat.',
     `<div><div class="tools"><div class="seg" id="topsort" role="group" aria-label="Urutkan iklan teratas"><button type="button" data-s="chats" class="on" aria-pressed="true">Chat terbanyak</button><button type="button" data-s="cheap" aria-pressed="false">Termurah per chat</button></div>
-     <div class="lg"><span class="good">Lebih murah dari rata-rata ${rp(m.meta.spend / m.meta.chats)}</span><span>Lebih mahal</span></div></div><div id="toplist"></div></div>`);
+     <div class="lg"><span class="good">Lebih murah dari rata-rata ${rp(m.meta.spend / m.meta.chats)}</span><span>Lebih mahal</span></div></div><div id="toplist" data-anim></div><p class="hint">Klik nama iklan untuk melihat detailnya di tabel Semua iklan.</p></div>`);
 }
 
 function drawTop(m) {
@@ -170,11 +192,21 @@ function drawTop(m) {
   const render = mode => {
     const l = mode === 'chats' ? [...m.ads].sort((a, b) => b.chats - a.chats) : m.ads.filter(a => a.chats >= 5).sort((a, b) => a.spend / a.chats - b.spend / b.chats);
     const top = l.slice(0, 8), mx = mode === 'chats' ? top[0].chats : Math.max(...top.map(a => a.spend / a.chats));
-    box.innerHTML = top.map(a => { const c = a.spend / a.chats, w = mode === 'chats' ? a.chats / mx : c / mx;
-      return `<div class="br"><div class="bn" title="${esc(a.name)}">${esc(a.name)}</div><div class="tr"><i class="${c <= avg ? 'good' : ''}" style="width:${w * 100}%"></i></div><div class="bv"><b>${mode === 'chats' ? num(a.chats) + ' chat' : rp(c)}</b><small>${mode === 'chats' ? rp(c) + ' per chat' : num(a.chats) + ' chat'}</small></div></div>`; }).join('');
+    box.innerHTML = top.map((a, i) => { const c = a.spend / a.chats, w = mode === 'chats' ? a.chats / mx : c / mx;
+      return `<button type="button" class="br" data-name="${esc(a.name)}" style="--i:${i}"><span class="bn">${esc(a.name)}</span><span class="tr"><i class="${c <= avg ? 'good' : ''}" style="--w:${(w * 100).toFixed(1)}%"></i></span><span class="bv"><b>${mode === 'chats' ? num(a.chats) + ' chat' : rp(c)}</b><small>${mode === 'chats' ? rp(c) + ' per chat' : num(a.chats) + ' chat'}</small></span></button>`; }).join('');
   };
   render('chats');
-  $('#topsort').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#topsort').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); render(b.dataset.s); };
+  $('#topsort').onclick = e => { const b = e.target.closest('button'); if (!b || b.classList.contains('on')) return; $('#topsort').querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); render(b.dataset.s); if (motion) { box.classList.add('z'); void box.offsetWidth; box.classList.remove('z'); } };
+  box.onclick = e => { const b = e.target.closest('.br'); if (!b) return; focusAd(b.dataset.name); };
+}
+
+function focusAd(name) {
+  const q = $('#q'); if (!q) return;
+  $('#tabs button')?.click();
+  q.value = name; q.dispatchEvent(new Event('input'));
+  document.getElementById('iklan').scrollIntoView({behavior: smooth()});
+  const row = [...$('#tb tbody').rows].find(r => !r.hidden);
+  if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
 }
 
 function adsTable(m) {
@@ -192,11 +224,13 @@ function fillAds(m) {
   const hasCamp = ads.some(a => a.campaign), hasClicks = ads.some(a => a.link_clicks != null), hasRun = ads.some(a => a.first);
   const tb = $('#tb tbody'), chats = ads.reduce((a, r) => a + r.chats, 0);
   tb.innerHTML = ads.map((a, i) => { const c = a.chats ? a.spend / a.chats : 0, dv = a.chats ? ch(avg, c) : null;
-    return `<tr data-s="${esc(a.status)}" data-c="${esc(a.campaign || '')}" data-n="${esc(a.name.toLowerCase())}" data-spend="${a.spend}" data-chats="${a.chats}" data-cpc="${a.chats ? c : 1e12}" data-impr="${a.impressions}" data-dv="${dv ?? 1e12}"><td class="mu">${i + 1}</td><td class="nm">${esc(a.name)}</td>${hasCamp ? `<td class="mu">${esc(a.campaign)}</td>` : ''}<td>${st(a.status)}</td><td class="r">${rp(a.spend)}</td><td class="r mu">${num(a.spend / tot * 100, 1)}%</td><td class="r"><b>${a.chats}</b></td><td class="r">${a.chats ? rp(c) : '–'}</td><td class="r ${a.chats ? (dv <= 0 ? 'up' : 'down') : 'mu'}">${a.chats ? pc(dv) : 'tanpa chat'}</td><td class="r">${num(a.impressions)}</td><td class="r">${num(hasClicks ? a.link_clicks : a.reach)}</td>${hasRun ? `<td class="mu nw">${esc(shortSpan(a.first, a.last))}</td>` : ''}</tr>`; }).join('');
-  $('#tb tfoot').innerHTML = `<tr><td></td><td>Total</td>${hasCamp ? '<td></td>' : ''}<td></td><td class="r">${rp(tot)}</td><td class="r">100%</td><td class="r">${chats}</td><td class="r">${rp(tot / chats)}</td><td></td><td class="r">${num(ads.reduce((a, r) => a + r.impressions, 0))}</td><td class="r">${num(ads.reduce((a, r) => a + (hasClicks ? r.link_clicks : r.reach), 0))}</td>${hasRun ? '<td></td>' : ''}</tr>`;
+    return `<tr data-s="${esc(a.status)}" data-c="${esc(a.campaign || '')}" data-n="${esc(a.name.toLowerCase())}" data-spend="${a.spend}" data-chats="${a.chats}" data-cpc="${a.chats ? c : 1e12}" data-impr="${a.impressions}" data-clk="${hasClicks ? a.link_clicks : a.reach}" data-dv="${dv ?? 1e12}"><td class="mu">${i + 1}</td><td class="nm">${esc(a.name)}</td>${hasCamp ? `<td class="mu">${esc(a.campaign)}</td>` : ''}<td>${st(a.status)}</td><td class="r">${rp(a.spend)}</td><td class="r mu">${num(a.spend / tot * 100, 1)}%</td><td class="r"><b>${a.chats}</b></td><td class="r">${a.chats ? rp(c) : '–'}</td><td class="r ${a.chats ? (dv <= 0 ? 'up' : 'down') : 'mu'}">${a.chats ? pc(dv) : 'tanpa chat'}</td><td class="r">${num(a.impressions)}</td><td class="r">${num(hasClicks ? a.link_clicks : a.reach)}</td>${hasRun ? `<td class="mu nw">${esc(shortSpan(a.first, a.last))}</td>` : ''}</tr>`; }).join('');
+  const foot = all => { const rs = [...tb.rows].filter(r => !r.hidden), S = k => rs.reduce((t, r) => t + +r.dataset[k], 0), sp = S('spend'), c = S('chats');
+    $('#tb tfoot').innerHTML = rs.length ? `<tr><td></td><td>${all ? 'Total' : `Total ${rs.length} iklan yang tampil`}</td>${hasCamp ? '<td></td>' : ''}<td></td><td class="r">${rp(sp)}</td><td class="r">${num(sp / tot * 100, 1)}%</td><td class="r">${c}</td><td class="r">${c ? rp(sp / c) : '–'}</td><td></td><td class="r">${num(S('impr'))}</td><td class="r">${num(S('clk'))}</td>${hasRun ? '<td></td>' : ''}</tr>` : `<tr><td></td><td colspan="${hasCamp ? 10 : 9}" class="mu">Tidak ada iklan yang cocok. Hapus kata pencarian atau pilih Semua.</td></tr>`; };
+  foot(true);
   let f = 'all';
   const apply = () => { const q = $('#q').value.trim().toLowerCase();
-    tb.querySelectorAll('tr').forEach(r => { const okF = f === 'all' || (f.startsWith('s:') ? r.dataset.s === f.slice(2) : r.dataset.c === f.slice(2)); r.hidden = !(okF && (!q || r.dataset.n.includes(q))); }); };
+    tb.querySelectorAll('tr').forEach(r => { const okF = f === 'all' || (f.startsWith('s:') ? r.dataset.s === f.slice(2) : r.dataset.c === f.slice(2)); r.hidden = !(okF && (!q || r.dataset.n.includes(q))); }); foot(f === 'all' && !q); };
   $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; f = b.dataset.f; $('#tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); apply(); };
   $('#q').oninput = apply;
   const keys = {Biaya: 'spend', Chat: 'chats', 'Biaya/chat': 'cpc', 'Vs rata-rata': 'dv', Tayangan: 'impr'};
@@ -219,7 +253,7 @@ function topup(m) {
   const t = m.topup; if (!t) return '';
   const parts = [['Belanja iklan', t.spend, 'a'], ['Estimasi PPN 11%', t.tax, 'b'], ['Estimasi sisa saldo', t.balance, 'c']];
   return section('topup', 'Rekonsiliasi top up', `Ke mana saja dana top up ${rp(t.amount)}.`,
-    `<div><div class="rb">${parts.map(([, v, c]) => `<i class="${c}" style="flex:${v}"></i>`).join('')}</div>
+    `<div><div class="rb" data-anim>${parts.map(([, v, c]) => `<i class="${c}" style="flex:${v}"></i>`).join('')}</div>
      <div class="tw"><table class="stack"><tbody>${parts.map(([l, v, c]) => `<tr><td><span class="key ${c}"></span>${l}</td><td class="r">${rp(v)}</td><td class="r mu">${num(v / t.amount * 100, 1)}%</td></tr>`).join('')}</tbody><tfoot><tr><td>Top up</td><td class="r">${rp(t.amount)}</td><td class="r">100%</td></tr></tfoot></table></div></div>
      <ul class="fnl">${t.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`);
 }
@@ -230,6 +264,42 @@ function recs(m) {
   return h;
 }
 
+/* ---------- gerak ---------- */
+function reveal() {
+  seen?.disconnect();
+  const run = el => { el.classList.add('in'); el.querySelectorAll('.fig b,.roas b,.mrow b,.steps b').forEach((b, i) => setTimeout(() => countUp(b), i * 80)); el.dispatchEvent(new Event('reveal')); };
+  if (!motion) { document.querySelectorAll('[data-anim]').forEach(el => el.classList.add('in')); return; }
+  seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); run(e.target); } }), {threshold: .2, rootMargin: '0px 0px -8% 0px'});
+  document.querySelectorAll('[data-anim]').forEach(el => seen.observe(el));
+}
+
+function linkTimeline() {
+  const bar = $('.tlbar'), segs = $('.segs'); if (!bar || !segs) return;
+  const set = i => { [bar, segs].forEach(p => { p.classList.toggle('dim', i != null); p.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('hl', x.dataset.i === i)); }); };
+  [bar, segs].forEach(p => { p.addEventListener('pointerover', e => { const t = e.target.closest('[data-i]'); if (t) set(t.dataset.i); }); p.addEventListener('pointerleave', () => set(null)); });
+}
+
+function measure() { tops = [...document.querySelectorAll('main .sec')].map(x => [x.id, x.getBoundingClientRect().top + scrollY]); }
+let ticking = false, active = '';
+function onScroll() {
+  ticking = false;
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  $('.prog i').style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+  let idx = -1; tops.forEach(([, t], i) => { if (t - 140 <= y) idx = i; });
+  if (y >= max - 2 && tops.length) idx = tops.length - 1;
+  const nav = $('#sec'); let a = null;
+  for (let i = idx; i >= 0 && !a; i--) a = nav.querySelector(`a[data-sec="${tops[i][0]}"]`);
+  const id = a ? a.dataset.sec : '';
+  if (id === active) return; active = id;
+  nav.querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a));
+  const ind = nav.querySelector('.ind'); if (!ind) return;
+  if (!a) { ind.style.opacity = 0; return; }
+  ind.style.opacity = 1; ind.style.width = a.offsetWidth + 'px'; ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: smooth()});
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
+new ResizeObserver(() => { measure(); active = '_'; onScroll(); }).observe(document.body);
+
 /* ---------- halaman ---------- */
 const NAV = [['ringkasan', 'Ringkasan'], ['cakupan', 'Pelacakan'], ['pasien', 'Pasien dan omzet'], ['angka', 'Vs bulan lalu'], ['insight', 'Temuan'], ['tren', 'Tren harian'], ['kampanye', 'Kampanye'], ['top', 'Iklan teratas'], ['iklan', 'Semua iklan'], ['tindak', 'Tindak lanjut'], ['topup', 'Top up'], ['rekomendasi', 'Rencana']];
 
@@ -238,13 +308,13 @@ async function show(id) {
   $('#month').value = meta.id;
   try {
     const [m, prev] = await Promise.all([load(meta.id), list[cur + 1] ? load(list[cur + 1].id).catch(() => null) : null]);
-    $('#app').innerHTML = hero(m, prev) + owner(m) + tracking(m) + compare(m, prev) + insights(m) + trend(m) + campaigns(m) + topAds(m) + adsTable(m) + followups(m) + topup(m) + recs(m);
+    const app = $('#app'); app.classList.remove('swap'); void app.offsetWidth; if (motion && show.done) app.classList.add('swap'); show.done = true;
+    app.innerHTML = hero(m, prev) + owner(m) + tracking(m) + compare(m, prev) + insights(m) + trend(m) + campaigns(m) + topAds(m) + adsTable(m) + followups(m) + topup(m) + recs(m);
     fillAds(m); drawTrend(m); drawTop(m);
     $('#notes').textContent = m.notes || '';
     $('#sec').innerHTML = NAV.filter(([k]) => document.getElementById(k)).map(([k, l]) => `<a href="#${k}" data-sec="${k}">${l}</a>`).join('');
-    spy?.disconnect();
-    spy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; $('#sec').querySelectorAll('a').forEach(a => { const on = a.dataset.sec === e.target.id; a.classList.toggle('on', on); if (on) a.scrollIntoView?.({block: 'nearest', inline: 'nearest'}); }); }), {rootMargin: '-35% 0px -60% 0px'});
-    document.querySelectorAll('main .sec').forEach(x => spy.observe(x));
+    $('#sec').insertAdjacentHTML('beforeend', '<span class="ind" aria-hidden="true"></span>');
+    linkTimeline(); measure(); onScroll(); reveal();
     document.title = `${m.title}, Laporan Meta Ads ${list.client || 'Za Wellness Clinic'}`;
   } catch (e) {
     $('#app').innerHTML = `<p class="loading">Laporan ${esc(meta.label)} belum bisa dimuat. Muat ulang halaman, atau pilih periode lain.</p>`;
@@ -252,7 +322,7 @@ async function show(id) {
 }
 
 document.addEventListener('click', e => { const a = e.target.closest('a[data-sec]'); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.sec)?.scrollIntoView({behavior: smooth()}); });
-$('#month').addEventListener('change', e => { history.replaceState(null, '', '#' + e.target.value); show(e.target.value); scrollTo(0, 0); });
+$('#month').addEventListener('change', e => { history.replaceState(null, '', '#' + e.target.value); scrollTo({top: 0, behavior: 'instant'}); show(e.target.value); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (list.some(x => x.id === h)) show(h); });
 
 fetch('data/months.json', {cache: 'no-cache'}).then(r => r.json()).then(d => {
