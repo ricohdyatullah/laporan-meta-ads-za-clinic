@@ -20,24 +20,32 @@ const load = async id => cache[id] ??= fetch(`data/${id}.json`, {cache: 'no-cach
 const section = (id, title, sub, body) =>
   `<section id="${id}"><div class="st"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div>${body}</section>`;
 
-function hero(m) {
-  const t = m.tracking, f = t?.funnel;
-  let side;
+function hero(m, prev) {
+  const t = m.tracking, f = t?.funnel, c = m.meta, a = prev?.meta;
+  const lead = `<div class="lead b-lead"><span class="tag">${esc(m.title)} · ${esc(span(m.period))}</span><h1>${esc(m.headline)}</h1><p>${esc(m.lead)}</p><p class="meta">${m.period.days} hari · Objektif: ${esc(m.objective)}</p></div>`;
+  let money;
   if (f) {
     const mx = Math.max(f.spend, f.revenue);
-    side = `<div class="card money"><div class="cap">Periode terlacak · ${esc(span({start: t.window.from, end: t.window.to}))}</div>
-      <div class="lab"><span>Biaya iklan Meta</span><b>${jt(f.spend)}</b></div><div class="track"><i style="width:${f.spend / mx * 100}%;background:var(--bar)"></i></div>
-      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i style="width:${f.revenue / mx * 100}%;background:linear-gradient(90deg,var(--pu),var(--pk))"></i></div>
-      <div class="ft"><div><b>${f.patients}</b><small>pasien bayar</small></div><div><b>${rp(f.spend / f.patients)}</b><small>biaya iklan per pasien</small></div><div><b>${num(f.revenue / f.spend, 1)}x</b><small>ROAS</small></div></div></div>`;
+    money = `<div class="card money b-money"><small class="mu" style="font-weight:600">ROAS · periode terlacak ${esc(span({start: t.window.from, end: t.window.to}))}</small>
+      <div class="big-roas" style="margin:10px 0 4px">${num(f.revenue / f.spend, 1)}x</div><p class="mu" style="margin:0 0 6px;font-size:14px">Setiap Rp1 biaya iklan kembali menjadi Rp${num(f.revenue / f.spend, 1)} omzet</p>
+      <div class="lab"><span>Biaya iklan</span><b>${jt(f.spend)}</b></div><div class="track"><i style="width:${f.spend / mx * 100}%;background:var(--bar)"></i></div>
+      <div class="lab"><span>Omzet dari pasien iklan</span><b>${jt(f.revenue)}</b></div><div class="track"><i style="width:${f.revenue / mx * 100}%;background:var(--pu)"></i></div></div>`;
   } else {
-    const c = m.meta;
-    side = `<div class="card money"><div class="cap">Hasil iklan bulan ini</div>
-      <div class="lab"><span>Chat WhatsApp dari iklan</span><b>${num(c.chats)}</b></div>
+    money = `<div class="card money b-money"><small class="mu" style="font-weight:600">Hasil iklan bulan ini</small>
+      <div class="big-roas" style="margin:10px 0 4px">${num(c.chats)}</div><p class="mu" style="margin:0 0 6px;font-size:14px">chat WhatsApp dari iklan, rata-rata ${num(c.chats / m.period.days, 1)} per hari</p>
       <div class="lab"><span>Biaya per chat</span><b>${rp(c.spend / c.chats)}</b></div>
-      <div class="ft"><div><b>${jt(c.spend)}</b><small>biaya iklan</small></div><div><b>${num(c.impressions / 1000)} rb</b><small>tayangan</small></div><div><b>${num(c.chats / m.period.days, 1)}</b><small>chat per hari</small></div></div>
       <p class="fn">Closing belum dilacak pada bulan ini, sehingga ROAS belum bisa dihitung.</p></div>`;
   }
-  return `<div class="hero"><div class="lead"><span class="tag">${esc(m.title)} · ${esc(span(m.period))}</span><h1>${esc(m.headline)}</h1><p>${esc(m.lead)}</p><p class="meta">${m.period.days} hari · Objektif: ${esc(m.objective)}</p></div>${side}</div>`;
+  const d = (x, y, upGood) => { if (x == null) return '<span class="d mu">bulan pertama</span>'; const v = ch(x, y), g = (v > 0) === upGood; return `<span class="d ${g ? 'gd' : 'pk'}">${pc(v)} vs bulan lalu</span>`; };
+  const tiles = [];
+  if (f) tiles.push(`<div class="tile hi"><small>Pasien membayar</small><b>${f.patients}</b><span class="d">${rp(f.spend / f.patients)} biaya iklan per pasien</span></div>`,
+                   `<div class="tile"><small>Omzet tercatat</small><b>${jt(f.revenue)}</b><span class="d mu">dari ZA Tracker</span></div>`);
+  tiles.push(`<div class="tile"><small>Biaya iklan</small><b>${jt(c.spend)}</b>${d(a?.spend, c.spend, false)}</div>`,
+             `<div class="tile"><small>Chat WhatsApp</small><b>${num(c.chats)}</b>${d(a?.chats, c.chats, true)}</div>`,
+             `<div class="tile"><small>Biaya per chat</small><b>${rp(c.spend / c.chats)}</b>${d(a && a.spend / a.chats, c.spend / c.chats, false)}</div>`,
+             `<div class="tile"><small>Biaya per 1.000 tayangan</small><b>${rp(c.spend / c.impressions * 1000)}</b>${d(a && a.spend / a.impressions, c.spend / c.impressions, false)}</div>`);
+  if (!f) tiles.push(`<div class="tile"><small>Tayangan</small><b>${num(c.impressions)}</b>${d(a?.impressions, c.impressions, true)}</div>`, `<div class="tile"><small>Kampanye</small><b>${m.campaigns.length}</b><span class="d mu">${m.campaigns.filter(x => /aktif/i.test(x.status) && !/non/i.test(x.status)).length} aktif</span></div>`);
+  return `<div class="bento hero">${lead}${money}${tiles.join('')}</div>`;
 }
 
 function owner(m) {
@@ -58,12 +66,12 @@ function kpis(m, prev) {
     const good = c == null ? null : (c > 0) === upGood;
     return `<div class="card"><small>${k}</small><b>${v}</b>${c == null ? '<span class="d mu">bulan pertama</span>' : `<span class="d ${good ? 'gd' : 'pk'}">${pc(c)} vs ${esc(prev.title.toLowerCase())}</span>`}</div>`;
   }).join('')}</div>`;
-  if (!a) return section('angka', 'Angka utama', 'Sumber: Meta Ads Manager.', cards);
+  if (!a) return '';
   const rows = [['Biaya per hari', a.spend / pd, b.spend / bd, rp], ['Chat per hari', a.chats / pd, b.chats / bd, n => num(n, 1)], ['Tayangan', a.impressions, b.impressions, n => num(n / 1000) + ' rb'], ['Biaya per chat', a.spend / a.chats, b.spend / b.chats, rp]];
   const vs = `<div class="card"><p class="mu" style="margin:0 0 12px;font-size:14px">Dihitung per hari agar adil (${pd} vs ${bd} hari)</p>${rows.map(([t, x, y, f]) => { const mx = Math.max(x, y);
-    return `<div class="vrow"><div class="t"><span>${t}</span><span class="mu">${pc(ch(x, y))}</span></div><div class="vb"><span class="mu">${esc(prev.title.replace('Bulan ke-', 'Bulan '))}</span><div class="tr"><i style="width:${x / mx * 100}%;background:var(--bar)"></i></div><span class="v">${f(x)}</span></div><div class="vb"><span class="mu">${esc(m.title.replace('Bulan ke-', 'Bulan '))}</span><div class="tr"><i style="width:${y / mx * 100}%;background:linear-gradient(90deg,var(--pu),var(--pk))"></i></div><span class="v">${f(y)}</span></div></div>`; }).join('')}</div>`;
+    return `<div class="vrow"><div class="t"><span>${t}</span><span class="mu">${pc(ch(x, y))}</span></div><div class="vb"><span class="mu">${esc(prev.title.replace('Bulan ke-', 'Bulan '))}</span><div class="tr"><i style="width:${x / mx * 100}%;background:var(--bar)"></i></div><span class="v">${f(x)}</span></div><div class="vb"><span class="mu">${esc(m.title.replace('Bulan ke-', 'Bulan '))}</span><div class="tr"><i style="width:${y / mx * 100}%;background:var(--pu)"></i></div><span class="v">${f(y)}</span></div></div>`; }).join('')}</div>`;
   const why = m.compare_notes ? `<div class="card"><ul class="why">${m.compare_notes.map(n => `<li><b>${esc(n.t)}</b>${esc(n.x)}</li>`).join('')}</ul></div>` : '';
-  return section('angka', `Angka utama dibanding ${prev.title.toLowerCase()}`, `${prev.title}: ${span(prev.period)} (${pd} hari). ${m.title}: ${span(m.period)} (${bd} hari). Sumber: Meta Ads Manager.`, cards + `<div class="g g2" style="margin-top:14px">${vs}${why}</div>`);
+  return section('angka', `Perbandingan dengan ${prev.title.toLowerCase()}`, `${prev.title}: ${span(prev.period)} (${pd} hari). ${m.title}: ${span(m.period)} (${bd} hari). Sumber: Meta Ads Manager.`, `<div class="g g2">${vs}${why}</div>`);
 }
 
 function tracking(m) {
@@ -102,7 +110,7 @@ function campaigns(m) {
 function topAds(m) {
   const avg = m.meta.spend / m.meta.chats, top = [...m.ads].sort((a, b) => b.chats - a.chats).slice(0, 8), mx = top[0].chats;
   return section('top', 'Iklan dengan chat terbanyak', 'Delapan iklan teratas. Angka kecil = biaya per chat.', `<div class="card">${top.map(a => { const c = a.spend / a.chats, g = c <= avg;
-    return `<div class="br"><div class="bn">${esc(a.name)}</div><div class="tr"><i style="width:${a.chats / mx * 100}%;background:linear-gradient(90deg,var(--pu),${g ? 'var(--gd)' : 'var(--pk)'})"></i></div><div class="bv"><b>${a.chats}</b><small>${rp(c)}</small></div></div>`; }).join('')}<div class="lg"><span style="background:var(--gd)"></span>Lebih murah dari rata-rata (${rp(avg)})<span style="background:var(--pk)"></span>Lebih mahal</div></div>`);
+    return `<div class="br"><div class="bn">${esc(a.name)}</div><div class="tr"><i style="width:${a.chats / mx * 100}%;background:${g ? 'var(--gd)' : 'var(--bad)'}"></i></div><div class="bv"><b>${a.chats}</b><small>${rp(c)}</small></div></div>`; }).join('')}<div class="lg"><span style="background:var(--gd)"></span>Lebih murah dari rata-rata (${rp(avg)})<span style="background:var(--bad)"></span>Lebih mahal</div></div>`);
 }
 
 function followups(m) {
@@ -146,7 +154,7 @@ function recs(m) {
   return h;
 }
 
-const NAV = [['ringkasan', 'Ringkasan'], ['angka', 'Angka utama'], ['cakupan', 'Pelacakan'], ['pasien', 'Pasien & omzet'], ['insight', 'Insight'], ['tren', 'Tren'], ['kampanye', 'Kampanye'], ['top', 'Iklan teratas'], ['tindak', 'Tindak lanjut'], ['iklan', 'Semua iklan'], ['topup', 'Top up'], ['rekomendasi', 'Rekomendasi']];
+const NAV = [['ringkasan', 'Ringkasan'], ['angka', 'Vs bulan lalu'], ['cakupan', 'Pelacakan'], ['pasien', 'Pasien & omzet'], ['insight', 'Insight'], ['tren', 'Tren'], ['kampanye', 'Kampanye'], ['top', 'Iklan teratas'], ['tindak', 'Tindak lanjut'], ['iklan', 'Semua iklan'], ['topup', 'Top up'], ['rekomendasi', 'Rekomendasi']];
 
 async function show(id) {
   const i = list.findIndex(x => x.id === id), cur = i < 0 ? 0 : i;
@@ -154,7 +162,7 @@ async function show(id) {
   $('#month').value = meta.id;
   try {
     const [m, prev] = await Promise.all([load(meta.id), list[cur + 1] ? load(list[cur + 1].id).catch(() => null) : null]);
-    $('#app').innerHTML = hero(m) + owner(m) + kpis(m, prev) + tracking(m) + insights(m) + trend(m) + campaigns(m) + topAds(m) + followups(m) + adsTable(m) + topup(m) + recs(m);
+    $('#app').innerHTML = hero(m, prev) + owner(m) + kpis(m, prev) + tracking(m) + insights(m) + trend(m) + campaigns(m) + topAds(m) + followups(m) + adsTable(m) + topup(m) + recs(m);
     fillAds(m);
     $('#notes').textContent = m.notes || '';
     $('#sec').innerHTML = NAV.filter(([k]) => document.getElementById(k)).map(([k, l]) => `<a href="#${k}" data-sec="${k}">${l}</a>`).join('');
